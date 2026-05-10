@@ -3,7 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import toast from 'react-hot-toast';
 
-const DEPARTMENTS = ['Computer Science','IOT & CSBT','Artificial Intelligence & Data Science','Mechanical','Civil','Electrical','BBA','BCA'];
+const DEPARTMENTS = [
+  'Computer Science and Engineering',
+  'Aeronautical Engineering',
+  'Electrical Engineering',
+  'Civil Engineering',
+  'CSE (IoT & Cyber Security including Blockchain Technology)',
+  'AI & DS (Artificial Intelligence & Data Science)',
+  'Mechanical Engineering',
+  'Other (Minor Departments)',
+];
 
 const Avatar = ({ name='', size=48, url='' }) => {
   const colors = ['#7c3aed','#4f46e5','#0891b2','#059669','#d97706'];
@@ -73,14 +82,14 @@ export default function TeacherSearch() {
   const inp = { padding:'10px 14px', borderRadius:10, border:'1.5px solid #e2e8f0', fontSize:13, outline:'none', background:'#f8fafc', color:'#1e293b', width:'100%', boxSizing:'border-box' };
 
   return (
-    <div style={{ padding:20 }}>
+    <div className="page-pad" style={{ padding:20 }}>
       <div style={{ marginBottom:20 }}>
         <h1 style={{ fontSize:24, fontWeight:800, color:'#1e293b', margin:'0 0 4px' }}>👨‍🏫 Our Teachers</h1>
         <p style={{ color:'#64748b', fontSize:14, margin:0 }}>{profiles.length} faculty members</p>
       </div>
 
       <form onSubmit={e=>{e.preventDefault();fetch(filters);}} style={{ background:'#fff', borderRadius:16, padding:20, border:'1px solid #e2e8f0', marginBottom:24, boxShadow:'0 1px 4px rgba(0,0,0,0.05)' }}>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12, marginBottom:12 }}>
+        <div className="filter-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12, marginBottom:12 }}>
           <input value={filters.name} onChange={e=>setFilters(f=>({...f,name:e.target.value}))} placeholder="🔍 Search by name" style={inp}
             onFocus={e=>e.target.style.borderColor='#7c3aed'} onBlur={e=>e.target.style.borderColor='#e2e8f0'} />
           <select value={filters.department} onChange={e=>setFilters(f=>({...f,department:e.target.value}))} style={inp}>
@@ -99,7 +108,7 @@ export default function TeacherSearch() {
       ) : profiles.length === 0 ? (
         <div style={{ textAlign:'center', padding:'60px 0', color:'#64748b' }}><div style={{ fontSize:56, marginBottom:12 }}>👨‍🏫</div><h3 style={{ color:'#1e293b', margin:'0 0 8px' }}>No teachers found</h3><p style={{ fontSize:14 }}>Try different filters.</p></div>
       ) : (
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(270px,1fr))', gap:16 }}>
+        <div className="cards-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(270px,1fr))', gap:16 }}>
           {profiles.map(p=><TeacherCard key={p._id} profile={p} onView={prof=>navigate(`/profile/${prof.userId?._id}`)} />)}
         </div>
       )}

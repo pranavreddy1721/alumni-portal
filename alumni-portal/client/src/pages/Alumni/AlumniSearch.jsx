@@ -3,7 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import toast from 'react-hot-toast';
 
-const DEPARTMENTS = ['Computer Science','Information Technology','Electronics','Mechanical','Civil','Chemical','MBA','MCA'];
+const DEPARTMENTS = [
+  'Computer Science and Engineering',
+  'Aeronautical Engineering',
+  'Electrical Engineering',
+  'Civil Engineering',
+  'CSE (IoT & Cyber Security including Blockchain Technology)',
+  'AI & DS (Artificial Intelligence & Data Science)',
+  'Mechanical Engineering',
+  'Other (Minor Departments)',
+];
 
 const Avatar = ({ name='', size=48, url='' }) => {
   const colors = ['#4f46e5','#7c3aed','#db2777','#059669','#d97706','#dc2626','#2563eb'];
@@ -130,7 +139,7 @@ export default function AlumniSearch() {
   const inp = { padding:'10px 14px', borderRadius:10, border:'1.5px solid #e2e8f0', fontSize:13, outline:'none', background:'#f8fafc', color:'#1e293b', width:'100%', boxSizing:'border-box' };
 
   return (
-    <div style={{ padding:20 }}>
+    <div className="page-pad" style={{ padding:20 }}>
       {/* Header */}
       <div style={{ marginBottom:20 }}>
         <h1 style={{ fontSize:24, fontWeight:800, color:'#1e293b', margin:'0 0 4px' }}>🎓 Find Alumni</h1>
@@ -139,7 +148,7 @@ export default function AlumniSearch() {
 
       {/* Filter card */}
       <form onSubmit={handleSearch} style={{ background:'#fff', borderRadius:16, padding:20, border:'1px solid #e2e8f0', marginBottom:24, boxShadow:'0 1px 4px rgba(0,0,0,0.05)' }}>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:14 }}>
+        <div className="filter-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:14 }}>
           <input value={filters.name} onChange={e=>setFilters(f=>({...f,name:e.target.value}))} placeholder="🔍 Search by name" style={inp}
             onFocus={e=>e.target.style.borderColor='#2563eb'} onBlur={e=>e.target.style.borderColor='#e2e8f0'} />
           <input value={filters.company} onChange={e=>setFilters(f=>({...f,company:e.target.value}))} placeholder="🏢 Company" style={inp}
@@ -153,7 +162,7 @@ export default function AlumniSearch() {
             {DEPARTMENTS.map(d=><option key={d} value={d}>{d}</option>)}
           </select>
         </div>
-        <div style={{ display:'flex', alignItems:'center', gap:16, flexWrap:'wrap' }}>
+        <div className="filter-actions" style={{ display:'flex', alignItems:'center', gap:16, flexWrap:'wrap' }}>
           <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer', fontSize:13, color:'#374151', fontWeight:500 }}>
             <input type="checkbox" checked={filters.mentorship} onChange={e=>setFilters(f=>({...f,mentorship:e.target.checked}))} style={{ width:16, height:16, accentColor:'#2563eb' }} />
             Show mentors only
@@ -179,7 +188,7 @@ export default function AlumniSearch() {
         </div>
       ) : (
         <>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))', gap:16, marginBottom:28 }}>
+          <div className="cards-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))', gap:16, marginBottom:28 }}>
             {profiles.map(p=>(
               <AlumniCard key={p._id} profile={p}
                 onView={prof => navigate(`/profile/${prof.userId?._id}`)}
@@ -189,14 +198,14 @@ export default function AlumniSearch() {
           </div>
           {/* Pagination */}
           {totalPages > 1 && (
-            <div style={{ display:'flex', justifyContent:'center', alignItems:'center', gap:8 }}>
+            <div className="pagination" style={{ display:'flex', justifyContent:'center', alignItems:'center', gap:8 }}>
               <button onClick={()=>{ setPage(p=>Math.max(1,p-1)); fetchAlumni(Math.max(1,page-1)); }} disabled={page===1}
                 style={{ padding:'8px 16px', borderRadius:8, border:'1.5px solid #e2e8f0', background:'#fff', color:'#374151', cursor:'pointer', fontWeight:600, opacity:page===1?0.5:1 }}>
                 ← Prev
               </button>
               {Array.from({length:totalPages},(_,i)=>i+1).map(p=>(
                 <button key={p} onClick={()=>{ setPage(p); fetchAlumni(p); }}
-                  style={{ width:36, height:36, borderRadius:8, border:'1.5px solid', borderColor:p===page?'#2563eb':'#e2e8f0', background:p===page?'#2563eb':'#fff', color:p===page?'#fff':'#374151', fontWeight:700, fontSize:13, cursor:'pointer' }}>
+                  className={`page-btn${p===page?' active':''}`} style={{ width:36, height:36, borderRadius:8, border:'1.5px solid', borderColor:p===page?'#2563eb':'#e2e8f0', background:p===page?'#2563eb':'#fff', color:p===page?'#fff':'#374151', fontWeight:700, fontSize:13, cursor:'pointer' }}>
                   {p}
                 </button>
               ))}

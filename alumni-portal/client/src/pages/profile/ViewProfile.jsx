@@ -54,7 +54,7 @@ export default function ViewProfile() {
   const initials = (u?.name||'U').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
 
   return (
-    <div style={{ padding:20, maxWidth:800, margin:'0 auto' }}>
+    <div className="page-scroll" style={{ padding:20, maxWidth:800, margin:'0 auto' }}>
       <button onClick={()=>navigate(-1)} style={{ background:'none', border:'none', color:'#2563eb', cursor:'pointer', fontWeight:600, fontSize:14, marginBottom:20, display:'flex', alignItems:'center', gap:6, padding:0 }}>
         ← Back
       </button>
@@ -62,10 +62,10 @@ export default function ViewProfile() {
       {/* Hero */}
       <div style={{ background:`linear-gradient(135deg,${rc},${rc}cc)`, borderRadius:20, padding:'32px 28px', marginBottom:20, color:'#fff', position:'relative', overflow:'hidden', boxShadow:`0 8px 32px ${rc}40` }}>
         <div style={{ position:'absolute', top:-40, right:-40, width:200, height:200, borderRadius:'50%', background:'rgba(255,255,255,0.07)' }} />
-        <div style={{ display:'flex', alignItems:'center', gap:20, flexWrap:'wrap', position:'relative' }}>
+        <div className="vp-hero-inner" style={{ display:'flex', alignItems:'center', gap:20, flexWrap:'wrap', position:'relative' }}>
           {profile?.avatar || u?.avatar
             ? <img src={profile.avatar||u.avatar} alt={u?.name} style={{ width:90, height:90, borderRadius:'50%', objectFit:'cover', border:'4px solid rgba(255,255,255,0.4)', flexShrink:0 }} />
-            : <div style={{ width:90, height:90, borderRadius:'50%', background:'rgba(255,255,255,0.25)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:34, fontWeight:800, border:'4px solid rgba(255,255,255,0.4)', flexShrink:0 }}>{initials}</div>
+            : <div className="vp-avatar" style={{ width:90, height:90, borderRadius:'50%', background:'rgba(255,255,255,0.25)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:34, fontWeight:800, border:'4px solid rgba(255,255,255,0.4)', flexShrink:0 }}>{initials}</div>
           }
           <div style={{ flex:1 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', marginBottom:6 }}>
@@ -100,7 +100,7 @@ export default function ViewProfile() {
         </div>
       </div>
 
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(340px,1fr))', gap:16 }}>
+      <div className="view-profile-cols" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(340px,1fr))', gap:16 }}>
         {/* Left col */}
         <div>
           {/* About */}
@@ -180,7 +180,7 @@ export default function ViewProfile() {
       </div>
 
       {/* Action buttons */}
-      <div style={{ display:'flex', gap:12, marginTop:8, flexWrap:'wrap' }}>
+      <div className="btn-row-mobile" style={{ display:'flex', gap:12, marginTop:8, flexWrap:'wrap' }}>
         <button onClick={()=>toast.success('Connection request sent!')} style={{ flex:1, minWidth:140, padding:'13px', background:rc, color:'#fff', border:'none', borderRadius:12, fontWeight:700, fontSize:14, cursor:'pointer', boxShadow:`0 4px 16px ${rc}40` }}>
           🤝 Connect
         </button>

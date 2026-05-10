@@ -83,7 +83,7 @@ export default function Register() {
           <p style={{ color: '#93c5fd', marginTop: 8, fontSize: 14 }}>Join the Alumni Portal Network</p>
         </div>
 
-        <div style={{ background: '#fff', borderRadius: 24, padding: 32, boxShadow: '0 24px 64px rgba(0,0,0,0.3)' }}>
+        <div className="auth-card" style={{ background: '#fff', borderRadius: 24, padding: 32, boxShadow: '0 24px 64px rgba(0,0,0,0.3)' }}>
           <form onSubmit={handleSubmit} autoComplete="off">
             {/* Name */}
             <div style={{ marginBottom: 16 }}>
@@ -152,7 +152,7 @@ export default function Register() {
             {/* Role */}
             <div style={{ marginBottom: 20 }}>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 8 }}>I am a...</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <div className="role-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                 {ROLES.map((r) => (
                   <button key={r.value} type="button" onClick={() => setForm((prev) => ({ ...prev, role: r.value }))}
                     style={{ padding: '12px 8px', borderRadius: 12, border: `2px solid ${form.role === r.value ? '#2563eb' : '#e2e8f0'}`, background: form.role === r.value ? '#eff6ff' : '#f8fafc', cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s' }}>

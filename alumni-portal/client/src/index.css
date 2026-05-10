@@ -12,10 +12,9 @@ body {
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 
 input, textarea, select, button { font-family: inherit; }
-
 a { text-decoration: none; color: inherit; }
 
-/* Mobile sidebar overlay */
+/* ── Mobile sidebar overlay ── */
 .sidebar-overlay {
   display: none;
   position: fixed;
@@ -25,6 +24,113 @@ a { text-decoration: none; color: inherit; }
 }
 @media (max-width: 768px) {
   .sidebar-overlay.open { display: block; }
-  .sidebar-mobile-hidden { transform: translateX(-100%); transition: transform 0.3s ease; }
-  .sidebar-mobile-open   { transform: translateX(0) !important; }
+  .sidebar-mobile-hidden {
+    position: fixed !important;
+    top: 0; left: 0;
+    height: 100vh !important;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+  }
+  .sidebar-mobile-open { transform: translateX(0) !important; }
+}
+
+/* ── Responsive layout ── */
+@media (max-width: 768px) {
+  /* Navbar */
+  .navbar-search { display: none !important; }
+  .navbar-hamburger { display: flex !important; }
+
+  /* Page padding */
+  .page-pad { padding: 14px !important; }
+
+  /* Stats grid: 2 columns on mobile */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+  .stats-grid > div { padding: 14px 12px !important; }
+  .stats-grid .stat-val { font-size: 22px !important; }
+
+  /* Dashboard 2-col panels → stack */
+  .dash-two-col {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* Cards grid: 1 column */
+  .cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Profile hero */
+  .profile-hero { padding: 20px 16px !important; }
+  .profile-hero h1 { font-size: 18px !important; }
+  .profile-hero-row { flex-direction: column !important; gap: 12px !important; }
+
+  /* Form grids → single column */
+  .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+
+  /* ViewProfile columns → stack */
+  .view-profile-cols {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Filter bar → stack */
+  .filter-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .filter-actions { justify-content: stretch !important; }
+  .filter-actions button { flex: 1; }
+
+  /* Auth pages */
+  .auth-card { padding: 24px 18px !important; border-radius: 18px !important; }
+  .auth-logo-wrap { margin-bottom: 20px !important; }
+
+  /* Role buttons in register */
+  .role-grid { grid-template-columns: 1fr !important; gap: 6px !important; }
+
+  /* Pagination */
+  .pagination { flex-wrap: wrap !important; gap: 6px !important; }
+  .pagination .page-btn { display: none !important; }
+  .pagination .page-btn.active, .pagination .prev-next { display: flex !important; }
+
+  /* Tag input rows */
+  .tag-input-row { flex-wrap: wrap !important; }
+  .tag-input-row input { min-width: 100% !important; }
+
+  /* Mentorship request rows */
+  .mentorship-row { flex-wrap: wrap !important; }
+  .mentorship-row .btn-group { margin-left: 0 !important; width: 100%; justify-content: flex-end; }
+
+  /* Chat */
+  .chat-layout { flex-direction: column !important; height: auto !important; }
+  .chat-sidebar { width: 100% !important; height: 220px !important; border-right: none !important; border-bottom: 1px solid #e2e8f0; }
+
+  /* Events / Jobs grid */
+  .list-grid { grid-template-columns: 1fr !important; }
+
+  /* ViewProfile hero */
+  .vp-hero-inner { flex-direction: column !important; align-items: flex-start !important; }
+  .vp-hero-inner h1 { font-size: 20px !important; }
+  .vp-avatar { width: 72px !important; height: 72px !important; font-size: 26px !important; }
+
+  /* Overflow fix */
+  .page-scroll { overflow-x: hidden !important; }
+
+  /* Button group on small screens */
+  .btn-row-mobile { flex-direction: column !important; }
+  .btn-row-mobile button { width: 100% !important; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr !important; }
+  .stats-grid .stat-val { font-size: 20px !important; }
+  body { font-size: 14px; }
 }

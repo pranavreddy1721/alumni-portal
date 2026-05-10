@@ -5,7 +5,7 @@ import API from '../../services/api';
 const StatCard = ({ emoji, label, value, color }) => (
   <div style={{ background: '#fff', borderRadius: 16, padding: '20px 24px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
     <div style={{ width: 44, height: 44, borderRadius: 12, background: `${color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 12 }}>{emoji}</div>
-    <p style={{ fontSize: 26, fontWeight: 800, color: '#1e293b', margin: 0 }}>{value}</p>
+    <p className="stat-val" style={{ fontSize: 26, fontWeight: 800, color: '#1e293b', margin: 0 }}>{value}</p>
     <p style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{label}</p>
   </div>
 );
@@ -19,13 +19,13 @@ export default function AlumniDashboard() {
   }, [user]);
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="page-pad" style={{ padding: 24 }}>
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1e293b', margin: 0 }}>Welcome, {user?.name?.split(' ')[0]}! 🎓</h1>
         <p style={{ color: '#64748b', marginTop: 6, fontSize: 14 }}>Make an impact — mentor students and share opportunities.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 32 }}>
+      <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 32 }}>
         <StatCard emoji="👨‍🎓" label="Students Helped" value="28" color="#059669" />
         <StatCard emoji="💼" label="Jobs Posted" value={myJobs.length} color="#2563eb" />
         <StatCard emoji="💬" label="Messages" value="14" color="#7c3aed" />
@@ -63,7 +63,7 @@ export default function AlumniDashboard() {
               <p style={{ fontWeight: 600, color: '#1e293b', fontSize: 14, margin: 0 }}>{name}</p>
               <p style={{ color: '#64748b', fontSize: 12, margin: '2px 0 0' }}>Requesting mentorship · {i + 1}d ago</p>
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="btn-group" style={{ display: 'flex', gap: 8 }}>
               <button style={{ padding: '6px 14px', background: '#059669', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Accept</button>
               <button style={{ padding: '6px 14px', background: '#f1f5f9', color: '#64748b', border: 'none', borderRadius: 8, fontWeight: 600, fontSize: 12, cursor: 'pointer' }}>Decline</button>
             </div>

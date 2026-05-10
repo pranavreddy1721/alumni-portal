@@ -2,44 +2,44 @@ import { useAuth } from '../context/AuthContext';
 
 const NAV = {
   student:    [
-    { id:'dashboard', label:'Dashboard',      icon:'🏠' },
-    { id:'alumni',    label:'Find Alumni',     icon:'🎓' },
-    { id:'teachers',  label:'Our Teachers',    icon:'👨‍🏫' },
-    { id:'jobs',      label:'Jobs & Referrals',icon:'💼' },
-    { id:'events',    label:'Events',          icon:'📅' },
-    { id:'chat',      label:'Messages',        icon:'💬' },
-    { id:'profile',   label:'My Profile',      icon:'👤' },
+    { id:'dashboard', label:'Dashboard',       icon:'🏠' },
+    { id:'alumni',    label:'Find Alumni',      icon:'🎓' },
+    { id:'teachers',  label:'Our Teachers',     icon:'👨‍🏫' },
+    { id:'jobs',      label:'Jobs & Referrals', icon:'💼' },
+    { id:'events',    label:'Events',           icon:'📅' },
+    { id:'chat',      label:'Messages',         icon:'💬' },
+    { id:'profile',   label:'My Profile',       icon:'👤' },
   ],
   alumni:     [
-    { id:'dashboard', label:'Dashboard',       icon:'🏠' },
-    { id:'students',  label:'Students',        icon:'👨‍🎓' },
-    { id:'teachers',  label:'Teachers',        icon:'👨‍🏫' },
-    { id:'jobs',      label:'Post Jobs',       icon:'💼' },
-    { id:'events',    label:'Events',          icon:'📅' },
-    { id:'chat',      label:'Messages',        icon:'💬' },
-    { id:'profile',   label:'My Profile',      icon:'👤' },
+    { id:'dashboard', label:'Dashboard',        icon:'🏠' },
+    { id:'students',  label:'Students',         icon:'👨‍🎓' },
+    { id:'teachers',  label:'Teachers',         icon:'👨‍🏫' },
+    { id:'jobs',      label:'Post Jobs',        icon:'💼' },
+    { id:'events',    label:'Events',           icon:'📅' },
+    { id:'chat',      label:'Messages',         icon:'💬' },
+    { id:'profile',   label:'My Profile',       icon:'👤' },
   ],
   teacher:    [
-    { id:'dashboard', label:'Dashboard',       icon:'🏠' },
-    { id:'students',  label:'Students',        icon:'👨‍🎓' },
-    { id:'alumni',    label:'Alumni Network',  icon:'🎓' },
-    { id:'events',    label:'Events',          icon:'📅' },
-    { id:'chat',      label:'Messages',        icon:'💬' },
-    { id:'profile',   label:'My Profile',      icon:'👤' },
+    { id:'dashboard', label:'Dashboard',        icon:'🏠' },
+    { id:'students',  label:'Students',         icon:'👨‍🎓' },
+    { id:'alumni',    label:'Alumni Network',   icon:'🎓' },
+    { id:'events',    label:'Events',           icon:'📅' },
+    { id:'chat',      label:'Messages',         icon:'💬' },
+    { id:'profile',   label:'My Profile',       icon:'👤' },
   ],
   admin:      [
-    { id:'dashboard', label:'Dashboard',       icon:'🏠' },
-    { id:'users',     label:'Manage Users',    icon:'👥' },
-    { id:'approvals', label:'Approvals',       icon:'✅', badge:true },
-    { id:'jobs',      label:'Jobs',            icon:'💼' },
-    { id:'events',    label:'Events',          icon:'📅' },
+    { id:'dashboard', label:'Dashboard',        icon:'🏠' },
+    { id:'users',     label:'Manage Users',     icon:'👥' },
+    { id:'approvals', label:'Approvals',        icon:'✅', badge:true },
+    { id:'jobs',      label:'Jobs',             icon:'💼' },
+    { id:'events',    label:'Events',           icon:'📅' },
   ],
   superadmin: [
-    { id:'dashboard', label:'Overview',        icon:'🏠' },
-    { id:'users',     label:'All Users',       icon:'👥' },
-    { id:'admins',    label:'Admins',          icon:'🛡️' },
-    { id:'analytics', label:'Analytics',       icon:'📊' },
-    { id:'settings',  label:'System',          icon:'⚙️' },
+    { id:'dashboard', label:'Overview',         icon:'🏠' },
+    { id:'users',     label:'All Users',        icon:'👥' },
+    { id:'admins',    label:'Admins',           icon:'🛡️' },
+    { id:'analytics', label:'Analytics',        icon:'📊' },
+    { id:'settings',  label:'System',           icon:'⚙️' },
   ],
 };
 
@@ -54,12 +54,12 @@ const LABELS = {
 
 export default function Sidebar({ activeTab, setActiveTab, pendingCount=0, collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const { user, logout } = useAuth();
-  const items  = NAV[user?.role] || NAV.student;
-  const color  = COLORS[user?.role] || '#2563eb';
+  const items = NAV[user?.role] || NAV.student;
+  const color = COLORS[user?.role] || '#2563eb';
 
   const handleTab = (id) => {
     setActiveTab(id);
-    setMobileOpen?.(false);
+    setMobileOpen?.(false);   // auto-close on mobile after tap
   };
 
   return (
@@ -70,20 +70,7 @@ export default function Sidebar({ activeTab, setActiveTab, pendingCount=0, colla
         onClick={() => setMobileOpen?.(false)}
       />
 
-      <div style={{
-        width: collapsed ? 64 : 240,
-        minWidth: collapsed ? 64 : 240,
-        height: '100vh',
-        background: '#ffffff',
-        borderRight: '1px solid #e2e8f0',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'width 0.25s ease, min-width 0.25s ease',
-        flexShrink: 0,
-        overflow: 'hidden',
-        position: 'relative',
-        zIndex: 50,
-      }}
+      <div
         className={`sidebar-mobile-hidden ${mobileOpen ? 'sidebar-mobile-open' : ''}`}
         style={{
           width: collapsed ? 64 : 240,
@@ -114,7 +101,7 @@ export default function Sidebar({ activeTab, setActiveTab, pendingCount=0, colla
           )}
         </div>
 
-        {/* Nav */}
+        {/* Nav items */}
         <nav style={{ flex:1, padding:'10px 8px', overflowY:'auto', overflowX:'hidden' }}>
           {items.map(item => {
             const active = activeTab === item.id;

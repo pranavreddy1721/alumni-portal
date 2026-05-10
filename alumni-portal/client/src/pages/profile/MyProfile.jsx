@@ -3,7 +3,16 @@ import { useAuth } from '../../context/AuthContext';
 import API from '../../services/api';
 import toast from 'react-hot-toast';
 
-const DEPARTMENTS = ['Computer Science','Information Technology','Electronics','Mechanical','Civil','Chemical','MBA','MCA','Other'];
+const DEPARTMENTS = [
+  'Computer Science and Engineering',
+  'Aeronautical Engineering',
+  'Electrical Engineering',
+  'Civil Engineering',
+  'CSE (IoT & Cyber Security including Blockchain Technology)',
+  'AI & DS (Artificial Intelligence & Data Science)',
+  'Mechanical Engineering',
+  'Other (Minor Departments)',
+];
 const YEARS = ['1st','2nd','3rd','4th'];
 
 const Card = ({ title, icon, children }) => (
@@ -89,9 +98,9 @@ export default function MyProfile() {
   const blur  = e => { e.target.style.borderColor='#e2e8f0'; e.target.style.background='#f8fafc'; };
 
   return (
-    <div style={{ padding:'20px', maxWidth:860, margin:'0 auto' }}>
+    <div className="page-scroll" style={{ padding:'20px', maxWidth:860, margin:'0 auto' }}>
       {/* Hero card */}
-      <div style={{ background:`linear-gradient(135deg,${rc},${rc}cc)`, borderRadius:20, padding:'28px 24px', marginBottom:24, color:'#fff', display:'flex', alignItems:'center', gap:20, flexWrap:'wrap', boxShadow:`0 8px 32px ${rc}40` }}>
+      <div style={{ background:`linear-gradient(135deg,${rc},${rc}cc)`, borderRadius:20, padding:'28px 24px', marginBottom:24, color:'#fff', display:'flex', alignItems:'center', gap:20, flexWrap:'wrap', boxShadow:`0 8px 32px ${rc}40` }} className="profile-hero">
         <div style={{ position:'relative', flexShrink:0 }}>
           {avatarPrev
             ? <img src={avatarPrev} alt="avatar" style={{ width:80, height:80, borderRadius:'50%', objectFit:'cover', border:'3px solid rgba(255,255,255,0.5)' }} />
@@ -113,7 +122,7 @@ export default function MyProfile() {
 
       {/* Basic info */}
       <Card title="Basic Information" icon="📝">
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))', gap:16 }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))', gap:16 }} className="form-grid">
           <Field label="Bio / About Me">
             <textarea value={form.bio||''} onChange={e=>set('bio',e.target.value)} rows={3} placeholder="Write a short bio about yourself..." style={{ ...inp, resize:'vertical' }} onFocus={focus} onBlur={blur} />
           </Field>
@@ -126,9 +135,9 @@ export default function MyProfile() {
       {/* STUDENT */}
       {user?.role==='student' && <>
         <Card title="Academic Details" icon="📚">
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16 }}>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16 }} className="form-grid">
             <Field label="Full Name"><input value={form.fullName||''} onChange={e=>set('fullName',e.target.value)} placeholder="Your full name" style={inp} onFocus={focus} onBlur={blur} /></Field>
-            <Field label="Department">
+            <Field label="Department *">
               <select value={form.department||''} onChange={e=>set('department',e.target.value)} style={inp}>
                 <option value="">Select Department</option>
                 {DEPARTMENTS.map(d=><option key={d} value={d}>{d}</option>)}
@@ -164,12 +173,12 @@ export default function MyProfile() {
       {/* ALUMNI */}
       {user?.role==='alumni' && <>
         <Card title="Professional Information" icon="💼">
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16 }}>
-            <Field label="Pass-out Year"><input value={form.passOutYear||''} onChange={e=>set('passOutYear',e.target.value)} placeholder="e.g. 2020" maxLength={4} style={inp} onFocus={focus} onBlur={blur} /></Field>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16 }} className="form-grid">
+            <Field label="Pass-out Year *"><input value={form.passOutYear||''} onChange={e=>set('passOutYear',e.target.value)} placeholder="e.g. 2020" maxLength={4} style={inp} onFocus={focus} onBlur={blur} /></Field>
             <Field label="Current Company"><input value={form.currentCompany||''} onChange={e=>set('currentCompany',e.target.value)} placeholder="e.g. Google, TCS" style={inp} onFocus={focus} onBlur={blur} /></Field>
-            <Field label="Role / Designation"><input value={form.roleInCompany||''} onChange={e=>set('roleInCompany',e.target.value)} placeholder="e.g. Senior Engineer" style={inp} onFocus={focus} onBlur={blur} /></Field>
+            <Field label="Current Role / Designation"><input value={form.roleInCompany||''} onChange={e=>set('roleInCompany',e.target.value)} placeholder="e.g. Senior Engineer" style={inp} onFocus={focus} onBlur={blur} /></Field>
             <Field label="Years of Experience"><input type="number" value={form.experience||''} onChange={e=>set('experience',Number(e.target.value))} placeholder="e.g. 3" min={0} max={50} style={inp} onFocus={focus} onBlur={blur} /></Field>
-            <Field label="Department Studied">
+            <Field label="Department Studied *">
               <select value={form.department||''} onChange={e=>set('department',e.target.value)} style={inp}>
                 <option value="">Select Department</option>
                 {DEPARTMENTS.map(d=><option key={d} value={d}>{d}</option>)}
@@ -195,15 +204,15 @@ export default function MyProfile() {
       {/* TEACHER */}
       {user?.role==='teacher' && (
         <Card title="Teacher Details" icon="👨‍🏫">
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16 }}>
-            <Field label="Department">
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:16 }} className="form-grid">
+            <Field label="Department *">
               <select value={form.teacherDepartment||''} onChange={e=>set('teacherDepartment',e.target.value)} style={inp}>
                 <option value="">Select Department</option>
                 {DEPARTMENTS.map(d=><option key={d} value={d}>{d}</option>)}
               </select>
             </Field>
-            <Field label="Qualification"><input value={form.qualification||''} onChange={e=>set('qualification',e.target.value)} placeholder="e.g. M.Tech, PhD" style={inp} onFocus={focus} onBlur={blur} /></Field>
-            <Field label="Years of Experience"><input type="number" value={form.yearsOfExperience||''} onChange={e=>set('yearsOfExperience',Number(e.target.value))} placeholder="e.g. 10" min={0} style={inp} onFocus={focus} onBlur={blur} /></Field>
+            <Field label="Qualification *"><input value={form.qualification||''} onChange={e=>set('qualification',e.target.value)} placeholder="e.g. M.Tech, PhD" style={inp} onFocus={focus} onBlur={blur} /></Field>
+            <Field label="Years of Experience *"><input type="number" value={form.yearsOfExperience||''} onChange={e=>set('yearsOfExperience',Number(e.target.value))} placeholder="e.g. 10" min={0} style={inp} onFocus={focus} onBlur={blur} /></Field>
           </div>
           <Field label="Subjects Taught">
             <div style={{ display:'flex', gap:8, marginBottom:8, flexWrap:'wrap' }}>

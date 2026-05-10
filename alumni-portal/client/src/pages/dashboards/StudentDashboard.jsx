@@ -5,7 +5,7 @@ import API from '../../services/api';
 const StatCard = ({ emoji, label, value, color }) => (
   <div style={{ background: '#fff', borderRadius: 16, padding: '20px 24px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
     <div style={{ width: 44, height: 44, borderRadius: 12, background: `${color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 12 }}>{emoji}</div>
-    <p style={{ fontSize: 26, fontWeight: 800, color: '#1e293b', margin: 0 }}>{value}</p>
+    <p className="stat-val" style={{ fontSize: 26, fontWeight: 800, color: '#1e293b', margin: 0 }}>{value}</p>
     <p style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>{label}</p>
   </div>
 );
@@ -21,7 +21,7 @@ export default function StudentDashboard() {
   }, []);
 
   return (
-    <div style={{ padding: 24 }}>
+    <div className="page-pad" style={{ padding: 24 }}>
       {/* Welcome */}
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1e293b', margin: 0 }}>Welcome back, {user?.name?.split(' ')[0]}! 👋</h1>
@@ -29,14 +29,14 @@ export default function StudentDashboard() {
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 32 }}>
+      <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 32 }}>
         <StatCard emoji="👥" label="Alumni Connected" value="12" color="#2563eb" />
         <StatCard emoji="💼" label="Jobs Applied" value="5" color="#059669" />
         <StatCard emoji="📅" label="Events Joined" value="3" color="#7c3aed" />
         <StatCard emoji="💬" label="New Messages" value="8" color="#d97706" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+      <div className="dash-two-col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
         {/* Latest Jobs */}
         <div style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e2e8f0' }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, color: '#1e293b', margin: '0 0 16px' }}>💼 Latest Jobs</h2>
