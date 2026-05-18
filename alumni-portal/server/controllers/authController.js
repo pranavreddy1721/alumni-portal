@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const generateOTP = require('../utils/generateOTP');
 const sendEmail = require('../utils/sendEmail');
-const { otpEmailTemplate } = require('../utils/emailTemplates');
+const { otpEmailTemplate, welcomeEmailTemplate } = require('../utils/emailTemplates');
 
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
@@ -108,12 +108,16 @@ exports.verifyEmail = async (req, res) => {
       { new: true }
     );
 
-    // Send welcome email
-    await sendEmail({
-      to: email,
-      subject: '🎉 Welcome to Alumni Portal!',
-      html: welcomeEmailTemplate(user.name, user.role),
-    });
+    // Send welcome email (non-blocking — don't fail verification if email fails)
+    try {
+      await sendEmail({
+        to: email,
+        subject: '🎉 Welcome to Alumni Portal!',
+        html: welcomeEmailTemplate(user.name, user.role),
+      });
+    } catch (emailErr) {
+      console.error('❌ Welcome email failed (non-fatal):', emailErr.message);
+    }
 
     const token = generateToken(user._id);
     res.json({
@@ -258,11 +262,14 @@ exports.resetPassword = async (req, res) => {
     if (newPassword.length < 8)
       return res.status(400).json({ message: 'Password must be at least 8 characters.' });
 
-    // Verify OTP again (double check)
-    const result = await verifyOTPRecord(email, otp, 'FORGOT_PASSWORD');
-    // Allow "already used" since verifyResetOTP already consumed it
-    if (result.error && !result.error.includes('already used')) {
-      return res.status(400).json({ message: result.error });
+    // Check that OTP was already verified (isUsed:true set by verifyResetOTP)
+    const otpRecord = await OTP.findOne({
+      email: email.toLowerCase(),
+      type: 'FORGOT_PASSWORD',
+      isUsed: true,
+    });
+    if (!otpRecord) {
+      return res.status(400).json({ message: 'OTP not verified. Please verify your OTP first.' });
     }
 
     const user = await User.findOne({ email: email.toLowerCase() });
