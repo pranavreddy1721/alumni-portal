@@ -1,4 +1,6 @@
-const Job = require('../models/Job');
+const Job  = require('../models/Job');
+const User = require('../models/User');
+const { createNotification } = require('./notificationController');
 
 // GET /api/jobs
 exports.getAllJobs = async (req, res) => {
@@ -44,6 +46,22 @@ exports.createJob = async (req, res) => {
       title, company, description, requirements, skills, location, type, salary, deadline,
       postedBy: req.user.id,
     });
+
+    // Notify students about new job
+    try {
+      const students = await User.find({ role: 'student', isEmailVerified: true, isActive: true }).select('_id');
+      await Promise.all(students.map(u =>
+        createNotification({
+          recipient: u._id,
+          type: 'job',
+          title: `💼 New Job: ${title} at ${company}`,
+          body: `${type} · ${location || 'Location not specified'}`,
+          link: 'jobs',
+          actor: req.user.id,
+        })
+      ));
+    } catch(e) { console.error('Job notification error:', e.message); }
+
     const populated = await job.populate('postedBy', 'name avatar');
     res.status(201).json({ success: true, job: populated });
   } catch (err) {

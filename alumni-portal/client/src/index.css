@@ -134,3 +134,20 @@ a { text-decoration: none; color: inherit; }
   .stats-grid .stat-val { font-size: 20px !important; }
   body { font-size: 14px; }
 }
+
+/* ── Mobile/Desktop visibility helpers ── */
+.mobile-only  { display:none; }
+.desktop-only { display:block; }
+@media(max-width:768px){
+  .mobile-only  { display:block !important; }
+  .desktop-only { display:none  !important; }
+}
+
+/* ── Notification panel mobile ── */
+@media(max-width:480px){
+  /* Notif panel full width on tiny screens */
+  [style*="width:360px"]{
+    width:calc(100vw - 32px) !important;
+    right:-8px !important;
+  }
+}

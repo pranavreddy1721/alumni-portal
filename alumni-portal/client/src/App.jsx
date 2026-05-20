@@ -81,7 +81,7 @@ const AppLayout = () => {
         setMobileOpen={setMobileOpen}
       />
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', minWidth:0 }}>
-        <Navbar onMenuToggle={()=>setMobileOpen(o=>!o)} />
+        <Navbar onMenuToggle={()=>setMobileOpen(o=>!o)} onNavigate={setActiveTab} />
         <main style={{ flex:1, overflowY:'auto', overflowX:'hidden' }}>
           {tabContent[activeTab] || <DashboardHome />}
         </main>

@@ -78,7 +78,8 @@ app.use('/api/profiles', require('./routes/profileRoutes'));
 app.use('/api/jobs',     require('./routes/jobRoutes'));
 app.use('/api/events',   require('./routes/eventRoutes'));
 app.use('/api/admin',    require('./routes/adminRoutes'));
-app.use('/api/messages', require('./routes/messageRoutes'));
+app.use('/api/messages',       require('./routes/messageRoutes'));
+app.use('/api/notifications',   require('./routes/notificationRoutes'));
 
 // ─── Health Check ─────────────────────────────────────────
 app.get('/', (req, res) => {

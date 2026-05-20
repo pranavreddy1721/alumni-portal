@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { createNotification } = require('./notificationController');
 const Profile = require('../models/Profile');
 const Job = require('../models/Job');
 const Event = require('../models/Event');

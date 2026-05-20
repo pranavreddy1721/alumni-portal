@@ -1,4 +1,6 @@
 const Event = require('../models/Event');
+const User  = require('../models/User');
+const { createNotification } = require('./notificationController');
 
 // GET /api/events
 exports.getAllEvents = async (req, res) => {
@@ -46,7 +48,24 @@ exports.createEvent = async (req, res) => {
       banner: req.file?.path || '',
       postedBy: req.user.id,
     });
-    res.status(201).json({ success: true, event });
+
+    // Notify all users about the new event
+    try {
+      const allUsers = await User.find({ _id: { $ne: req.user.id }, isEmailVerified: true, isActive: true }).select('_id');
+      await Promise.all(allUsers.map(u =>
+        createNotification({
+          recipient: u._id,
+          type: 'event',
+          title: `📅 New Event: ${title}`,
+          body: `${description.slice(0, 80)}...`,
+          link: 'events',
+          actor: req.user.id,
+        })
+      ));
+    } catch(e) { console.error('Event notification error:', e.message); }
+
+    const populated = await event.populate('postedBy', 'name avatar');
+    res.status(201).json({ success: true, event: populated });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

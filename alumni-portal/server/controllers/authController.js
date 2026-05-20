@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const generateOTP = require('../utils/generateOTP');
 const sendEmail = require('../utils/sendEmail');
 const { otpEmailTemplate, welcomeEmailTemplate } = require('../utils/emailTemplates');
+const { createNotification } = require('./notificationController');
 
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
