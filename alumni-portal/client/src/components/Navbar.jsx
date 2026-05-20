@@ -34,20 +34,20 @@ function GlobalSearch({ onNavigate }) {
     if (!val.trim() || val.trim().length < 2) { setRes(null); setOpen(false); return; }
     setLoading(true);
     try {
-      const [jobs, events, users] = await Promise.allSettled([
+      const [jobsRes, eventsRes, usersRes] = await Promise.allSettled([
         API.get(`/jobs?limit=4`).then(r => (r.data.jobs||[]).filter(j=>
           j.title?.toLowerCase().includes(val.toLowerCase()) ||
           j.company?.toLowerCase().includes(val.toLowerCase())
         ).slice(0,3)),
-        API.get(`/events?limit=20`).then(r => (r.data.events||[]).filter(e=>
-          e.title?.toLowerCase().includes(val.toLowerCase())
+        API.get(`/events?limit=20`).then(r => (r.data.events||[]).filter(ev=>
+          ev.title?.toLowerCase().includes(val.toLowerCase())
         ).slice(0,3)),
         API.get(`/profiles/alumni/search?search=${encodeURIComponent(val)}&limit=3`).then(r => (r.data.profiles||[])).catch(()=>[]),
       ]);
       setRes({
-        jobs:   jobs.status==='fulfilled'   ? jobs.value   : [],
-        events: events.status==='fulfilled' ? events.value : [],
-        users:  users.status==='fulfilled'  ? users.value  : [],
+        jobs:   jobsRes.status==='fulfilled'   ? jobsRes.value   : [],
+        events: eventsRes.status==='fulfilled' ? eventsRes.value : [],
+        users:  usersRes.status==='fulfilled'  ? usersRes.value  : [],
       });
       setOpen(true);
     } catch(e) { console.error(e); }
@@ -94,8 +94,8 @@ function GlobalSearch({ onNavigate }) {
                   {res.jobs.map(j => (
                     <button key={j._id} onClick={() => { onNavigate('jobs'); setOpen(false); setQ(''); }}
                       style={{ width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 16px',border:'none',background:'transparent',cursor:'pointer',textAlign:'left' }}
-                      onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'}
-                      onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                      onMouseEnter={el=>el.currentTarget.style.background='#f8fafc'}
+                      onMouseLeave={el=>el.currentTarget.style.background='transparent'}>
                       <div style={{ width:36,height:36,borderRadius:10,background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0 }}>💼</div>
                       <div style={{ minWidth:0 }}>
                         <div style={{ fontWeight:600,fontSize:13,color:'#1e293b',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{j.title}</div>
@@ -108,15 +108,15 @@ function GlobalSearch({ onNavigate }) {
               {res.events.length > 0 && (
                 <div>
                   <div style={{ padding:'8px 16px 4px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:1,borderTop:res.jobs.length>0?'1px solid #f1f5f9':'none' }}>📅 Events</div>
-                  {res.events.map(e => (
-                    <button key={e._id} onClick={() => { onNavigate('events'); setOpen(false); setQ(''); }}
+                  {res.events.map(ev => (
+                    <button key={ev._id} onClick={() => { onNavigate('events'); setOpen(false); setQ(''); }}
                       style={{ width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 16px',border:'none',background:'transparent',cursor:'pointer',textAlign:'left' }}
                       onMouseEnter={el=>el.currentTarget.style.background='#f8fafc'}
                       onMouseLeave={el=>el.currentTarget.style.background='transparent'}>
                       <div style={{ width:36,height:36,borderRadius:10,background:'#f5f3ff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0 }}>📅</div>
                       <div style={{ minWidth:0 }}>
-                        <div style={{ fontWeight:600,fontSize:13,color:'#1e293b',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{e.title}</div>
-                        <div style={{ fontSize:11,color:'#64748b' }}>{new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · {e.category}</div>
+                        <div style={{ fontWeight:600,fontSize:13,color:'#1e293b',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{ev.title}</div>
+                        <div style={{ fontSize:11,color:'#64748b' }}>{new Date(ev.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · {ev.category}</div>
                       </div>
                     </button>
                   ))}
@@ -128,8 +128,8 @@ function GlobalSearch({ onNavigate }) {
                   {res.users.map(u => (
                     <button key={u._id||u.userId} onClick={() => { onNavigate('alumni'); setOpen(false); setQ(''); }}
                       style={{ width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 16px',border:'none',background:'transparent',cursor:'pointer',textAlign:'left' }}
-                      onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'}
-                      onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                      onMouseEnter={el=>el.currentTarget.style.background='#f8fafc'}
+                      onMouseLeave={el=>el.currentTarget.style.background='transparent'}>
                       <div style={{ width:36,height:36,borderRadius:'50%',background:'#ecfdf5',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:'#059669',fontSize:14,flexShrink:0 }}>{(u.fullName||u.name||'?')[0]}</div>
                       <div style={{ minWidth:0 }}>
                         <div style={{ fontWeight:600,fontSize:13,color:'#1e293b',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{u.fullName||u.name}</div>
@@ -213,8 +213,8 @@ function NotificationPanel({ onNavigate }) {
     <div ref={ref} style={{ position:'relative' }}>
       <button onClick={openPanel}
         style={{ background:'none',border:'none',cursor:'pointer',position:'relative',padding:'6px 8px',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',transition:'background 0.15s' }}
-        onMouseEnter={e=>e.currentTarget.style.background='#f1f5f9'}
-        onMouseLeave={e=>e.currentTarget.style.background='none'}>
+        onMouseEnter={el=>el.currentTarget.style.background='#f1f5f9'}
+        onMouseLeave={el=>el.currentTarget.style.background='none'}>
         <span style={{ fontSize:20 }}>🔔</span>
         {unread > 0 && (
           <span style={{ position:'absolute',top:2,right:2,background:'#ef4444',color:'#fff',borderRadius:999,fontSize:10,fontWeight:800,minWidth:18,height:18,display:'flex',alignItems:'center',justifyContent:'center',border:'2px solid #fff',padding:'0 3px' }}>
@@ -233,8 +233,8 @@ function NotificationPanel({ onNavigate }) {
             </div>
             {unread > 0 && (
               <button onClick={markAll} style={{ fontSize:12,color:'#2563eb',fontWeight:600,background:'none',border:'none',cursor:'pointer',padding:'4px 8px',borderRadius:6 }}
-                onMouseEnter={e=>e.currentTarget.style.background='#eff6ff'}
-                onMouseLeave={e=>e.currentTarget.style.background='none'}>
+                onMouseEnter={el=>el.currentTarget.style.background='#eff6ff'}
+                onMouseLeave={el=>el.currentTarget.style.background='none'}>
                 Mark all read
               </button>
             )}
@@ -253,8 +253,8 @@ function NotificationPanel({ onNavigate }) {
             ) : notifs.map(n => (
               <button key={n._id} onClick={() => handleClick(n)}
                 style={{ width:'100%',display:'flex',alignItems:'flex-start',gap:12,padding:'12px 16px',border:'none',background:n.isRead?'transparent':'#eff6ff',cursor:'pointer',textAlign:'left',borderBottom:'1px solid #f8fafc',transition:'background 0.15s' }}
-                onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'}
-                onMouseLeave={e=>e.currentTarget.style.background=n.isRead?'transparent':'#eff6ff'}>
+                onMouseEnter={el=>el.currentTarget.style.background='#f8fafc'}
+                onMouseLeave={el=>el.currentTarget.style.background=n.isRead?'transparent':'#eff6ff'}>
                 <div style={{ width:36,height:36,borderRadius:10,background:`${n.isRead?'#f1f5f9':'#dbeafe'}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,flexShrink:0 }}>
                   {TYPE_ICONS[n.type] || '🔔'}
                 </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import toast from 'react-hot-toast';
 
@@ -34,7 +34,7 @@ export default function SuperAdminDashboard() {
   }, []);
 
   // Users — full paginated list
-  const fetchUsers = useCallback(async (p=1, s=search, r=roleFilter) => {
+  const fetchUsers = async (p=1, s=search, r=roleFilter) => {
     setLoading(true);
     try {
       const params = new URLSearchParams({ page:p, limit:15 });
@@ -47,7 +47,7 @@ export default function SuperAdminDashboard() {
       setPage(p);
     } catch { toast.error('Failed to load users.'); }
     finally { setLoading(false); }
-  }, [search, roleFilter]);
+  };
 
   useEffect(() => { if (activeTab==='users') fetchUsers(1); }, [activeTab]); // eslint-disable-line
 
@@ -56,7 +56,7 @@ export default function SuperAdminDashboard() {
     if (activeTab !== 'users') return;
     const t = setTimeout(() => fetchUsers(1, search, roleFilter), 350);
     return () => clearTimeout(t);
-  }, [search, roleFilter]); // eslint-disable-line
+  }; // eslint-disable-line
 
   const handleCreateAdmin = async (e) => {
     e.preventDefault();
@@ -273,8 +273,8 @@ export default function SuperAdminDashboard() {
                     <tbody>
                       {users.map(u=>(
                         <tr key={u._id} style={{ borderBottom:'1px solid #f8fafc',transition:'background 0.1s' }}
-                          onMouseEnter={e=>e.currentTarget.style.background='#fafafa'}
-                          onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                          onMouseEnter={el=>el.currentTarget.style.background='#fafafa'}
+                          onMouseLeave={el=>el.currentTarget.style.background='transparent'}>
                           <td style={{ padding:'12px 14px' }}>
                             <div style={{ display:'flex',alignItems:'center',gap:8 }}>
                               <div style={{ width:34,height:34,borderRadius:'50%',background:`${ROLE_COLORS[u.role]||'#64748b'}20`,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:ROLE_COLORS[u.role]||'#64748b',fontSize:13,flexShrink:0 }}>{u.name[0]}</div>
