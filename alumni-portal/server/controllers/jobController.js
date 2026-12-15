@@ -1,6 +1,19 @@
 const Job  = require('../models/Job');
 const User = require('../models/User');
 const { createNotification } = require('./notificationController');
+const escapeRegex = require('../utils/escapeRegex');
+
+// Applicant details (resume, cover letter) are only for the job's owner and admins.
+// Everyone else just gets a count, which is all the job cards need.
+const forViewer = (job, viewer) => {
+  const obj = job.toObject ? job.toObject() : job;
+  const ownerId = String(obj.postedBy?._id || obj.postedBy);
+  const canSee = ownerId === String(viewer.id) || ['admin', 'superadmin'].includes(viewer.role);
+  if (!canSee) obj.applicants = (obj.applicants || []).map((a) => ({ appliedAt: a.appliedAt }));
+  return obj;
+};
+
+const EDITABLE_JOB_FIELDS = ['title', 'company', 'description', 'requirements', 'skills', 'location', 'type', 'salary', 'deadline', 'isActive'];
 
 // GET /api/jobs
 exports.getAllJobs = async (req, res) => {
@@ -9,7 +22,7 @@ exports.getAllJobs = async (req, res) => {
     const filter = { isActive: true };
     if (skills) filter.skills = { $in: skills.split(',').map((s) => s.trim()) };
     if (type) filter.type = type;
-    if (location) filter.location = new RegExp(location, 'i');
+    if (location) filter.location = new RegExp(escapeRegex(location), 'i');
 
     const total = await Job.countDocuments(filter);
     const jobs = await Job.find(filter)
@@ -18,7 +31,7 @@ exports.getAllJobs = async (req, res) => {
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit));
 
-    res.json({ success: true, jobs, total, pages: Math.ceil(total / limit) });
+    res.json({ success: true, jobs: jobs.map((j) => forViewer(j, req.user)), total, pages: Math.ceil(total / limit) });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -29,7 +42,7 @@ exports.getJobById = async (req, res) => {
   try {
     const job = await Job.findById(req.params.id).populate('postedBy', 'name avatar email');
     if (!job) return res.status(404).json({ message: 'Job not found.' });
-    res.json({ success: true, job });
+    res.json({ success: true, job: forViewer(job, req.user) });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -77,7 +90,10 @@ exports.updateJob = async (req, res) => {
     if (job.postedBy.toString() !== req.user.id && !['admin', 'superadmin'].includes(req.user.role))
       return res.status(403).json({ message: 'Not authorized to edit this job.' });
 
-    const updated = await Job.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const changes = {};
+    EDITABLE_JOB_FIELDS.forEach((f) => { if (req.body[f] !== undefined) changes[f] = req.body[f]; });
+
+    const updated = await Job.findByIdAndUpdate(req.params.id, changes, { new: true, runValidators: true });
     res.json({ success: true, job: updated });
   } catch (err) {
     res.status(500).json({ message: err.message });

@@ -7,8 +7,7 @@ import Sidebar   from './components/Sidebar';
 import Navbar    from './components/Navbar';
 
 // Auth
-import Login          from './pages/auth/Login';
-import Register       from './pages/auth/Register';
+import AuthShell      from './components/auth/AuthShell';
 import VerifyOTP      from './pages/auth/VerifyOTP';
 import ForgotPassword from './pages/auth/ForgotPassword';
 
@@ -31,9 +30,9 @@ import ChatPage      from './pages/Chat/ChatPage';
 
 // ── Placeholders ─────────────────────────────────────────────
 const Soon = ({ title, emoji }) => (
-  <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'60vh', color:'#64748b' }}>
+  <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'60vh', color:'#5d6f68' }}>
     <div style={{ fontSize:56, marginBottom:16 }}>{emoji}</div>
-    <h2 style={{ color:'#1e293b', margin:'0 0 8px', fontSize:22, fontWeight:800 }}>{title}</h2>
+    <h2 style={{ color:'#1d2b26', margin:'0 0 8px', fontSize:22, fontWeight:800 }}>{title}</h2>
     <p style={{ fontSize:14 }}>Coming soon!</p>
   </div>
 );
@@ -70,7 +69,7 @@ const AppLayout = () => {
   };
 
   return (
-    <div style={{ display:'flex', height:'100vh', overflow:'hidden', background:'#f1f5f9' }}>
+    <div style={{ display:'flex', height:'100vh', overflow:'hidden', background:'var(--mist)' }}>
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -83,7 +82,9 @@ const AppLayout = () => {
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', minWidth:0 }}>
         <Navbar onMenuToggle={()=>setMobileOpen(o=>!o)} onNavigate={setActiveTab} />
         <main style={{ flex:1, overflowY:'auto', overflowX:'hidden' }}>
-          {tabContent[activeTab] || <DashboardHome />}
+          <div key={activeTab} className="page-enter">
+            {tabContent[activeTab] || <DashboardHome />}
+          </div>
         </main>
       </div>
     </div>
@@ -96,19 +97,21 @@ function App() {
       <BrowserRouter>
         <Toaster position="top-right" toastOptions={{
           duration:4000,
-          style:{ borderRadius:12, fontFamily:'Inter,sans-serif', fontSize:14, fontWeight:500 },
+          style:{ borderRadius:12, fontFamily:'Outfit,sans-serif', fontSize:14, fontWeight:500 },
           success:{ iconTheme:{ primary:'#059669', secondary:'#fff' } },
           error  :{ iconTheme:{ primary:'#dc2626', secondary:'#fff' } },
         }} />
         <Routes>
           <Route path="/"                element={<Navigate to="/login" replace />} />
-          <Route path="/login"           element={<Login />} />
-          <Route path="/register"        element={<Register />} />
+          <Route element={<AuthShell />}>
+            <Route path="/login"    element={null} />
+            <Route path="/register" element={null} />
+          </Route>
           <Route path="/verify-email"    element={<VerifyOTP />} />
           <Route path="/verify-otp"      element={<VerifyOTP />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/dashboard"       element={<ProtectedRoute><AppLayout /></ProtectedRoute>} />
-          <Route path="/profile/:userId" element={<ProtectedRoute><div style={{minHeight:'100vh',background:'#f1f5f9'}}><div style={{maxWidth:860,margin:'0 auto',padding:20}}><ViewProfile /></div></div></ProtectedRoute>} />
+          <Route path="/profile/:userId" element={<ProtectedRoute><div style={{minHeight:'100vh',background:'#e9efec'}}><div style={{maxWidth:860,margin:'0 auto',padding:20}}><ViewProfile /></div></div></ProtectedRoute>} />
           <Route path="*"                element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>

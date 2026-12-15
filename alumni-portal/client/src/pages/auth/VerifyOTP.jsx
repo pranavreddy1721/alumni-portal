@@ -53,6 +53,12 @@ export default function VerifyOTP() {
     try {
       if (type === 'EMAIL_VERIFY') {
         const res = await authService.verifyEmail({ email, otp: code });
+        if (res.data.pendingApproval) {
+          // alumni accounts wait for an admin before they get a session
+          toast.success(res.data.message || 'Email verified! An admin will review your account.');
+          navigate('/login');
+          return;
+        }
         localStorage.setItem('token', res.data.token);
         setUser(res.data.user);
         toast.success('Email verified! Welcome aboard 🎉');
@@ -90,25 +96,25 @@ export default function VerifyOTP() {
 
   const boxStyle = (val) => ({
     width: 48, height: 56, textAlign: 'center', fontSize: 24, fontWeight: 800,
-    borderRadius: 12, border: `2px solid ${val ? '#2563eb' : '#e2e8f0'}`,
-    background: val ? '#eff6ff' : '#f8fafc', color: '#1e293b', outline: 'none',
+    borderRadius: 12, border: `2px solid ${val ? '#2f5648' : '#d6e0db'}`,
+    background: val ? '#e8f0ec' : '#f6f9f7', color: '#1d2b26', outline: 'none',
     transition: 'all 0.15s',
   });
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #16302a 0%, #1f3d34 50%, #16302a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div style={{ width: '100%', maxWidth: 400 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div style={{ fontSize: 56, marginBottom: 12 }}>✉️</div>
           <h1 style={{ color: '#fff', fontSize: 26, fontWeight: 900, margin: 0 }}>
             {type === 'EMAIL_VERIFY' ? 'Verify Your Email' : 'Enter OTP'}
           </h1>
-          <p style={{ color: '#93c5fd', marginTop: 8, fontSize: 14 }}>We sent a 6-digit code to</p>
+          <p style={{ color: '#a8c4b8', marginTop: 8, fontSize: 14 }}>We sent a 6-digit code to</p>
           <p style={{ color: '#fff', fontWeight: 700, fontSize: 15 }}>{email}</p>
         </div>
 
         <div style={{ background: '#fff', borderRadius: 24, padding: 32, boxShadow: '0 24px 64px rgba(0,0,0,0.3)' }}>
-          <p style={{ textAlign: 'center', color: '#64748b', fontSize: 14, marginBottom: 24 }}>
+          <p style={{ textAlign: 'center', color: '#5d6f68', fontSize: 14, marginBottom: 24 }}>
             Enter the 6-digit code from your email
           </p>
 
@@ -123,16 +129,16 @@ export default function VerifyOTP() {
                 onChange={(e) => handleChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
                 style={boxStyle(digit)}
-                onFocus={(e) => { e.target.style.borderColor = '#2563eb'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.15)'; }}
-                onBlur={(e) => { if (!digit) { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; } }}
+                onFocus={(e) => { e.target.style.borderColor = '#2f5648'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.15)'; }}
+                onBlur={(e) => { if (!digit) { e.target.style.borderColor = '#d6e0db'; e.target.style.boxShadow = 'none'; } }}
               />
             ))}
           </div>
 
           <button onClick={handleVerify} disabled={loading || otp.join('').length !== 6} style={{
             width: '100%', padding: '14px',
-            background: otp.join('').length === 6 ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : '#e2e8f0',
-            color: otp.join('').length === 6 ? '#fff' : '#94a3b8',
+            background: otp.join('').length === 6 ? 'linear-gradient(135deg, #2f5648, #234238)' : '#d6e0db',
+            color: otp.join('').length === 6 ? '#fff' : '#8a9b94',
             border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700,
             cursor: otp.join('').length === 6 ? 'pointer' : 'not-allowed',
             boxShadow: otp.join('').length === 6 ? '0 4px 16px rgba(37,99,235,0.4)' : 'none',
@@ -143,14 +149,14 @@ export default function VerifyOTP() {
 
           {/* Resend */}
           <div style={{ textAlign: 'center', marginTop: 20 }}>
-            <p style={{ color: '#64748b', fontSize: 13 }}>Didn't receive the code?</p>
+            <p style={{ color: '#5d6f68', fontSize: 13 }}>Didn't receive the code?</p>
             {canResend ? (
-              <button onClick={handleResend} disabled={resendLoading} style={{ background: 'none', border: 'none', color: '#2563eb', fontWeight: 700, cursor: 'pointer', fontSize: 14, marginTop: 4 }}>
+              <button onClick={handleResend} disabled={resendLoading} style={{ background: 'none', border: 'none', color: '#2f5648', fontWeight: 700, cursor: 'pointer', fontSize: 14, marginTop: 4 }}>
                 {resendLoading ? 'Sending...' : '🔄 Resend OTP'}
               </button>
             ) : (
-              <p style={{ color: '#94a3b8', fontSize: 13, marginTop: 4 }}>
-                Resend in <span style={{ color: '#2563eb', fontWeight: 700 }}>{countdown}s</span>
+              <p style={{ color: '#8a9b94', fontSize: 13, marginTop: 4 }}>
+                Resend in <span style={{ color: '#2f5648', fontWeight: 700 }}>{countdown}s</span>
               </p>
             )}
           </div>
@@ -161,7 +167,7 @@ export default function VerifyOTP() {
           </div>
 
           <div style={{ textAlign: 'center', marginTop: 20 }}>
-            <Link to={type === 'EMAIL_VERIFY' ? '/register' : '/forgot-password'} style={{ color: '#94a3b8', fontSize: 13, textDecoration: 'none' }}>
+            <Link to={type === 'EMAIL_VERIFY' ? '/register' : '/forgot-password'} style={{ color: '#8a9b94', fontSize: 13, textDecoration: 'none' }}>
               ← Go back
             </Link>
           </div>

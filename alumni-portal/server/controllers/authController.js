@@ -8,6 +8,9 @@ const sendEmail = require('../utils/sendEmail');
 const { otpEmailTemplate, welcomeEmailTemplate } = require('../utils/emailTemplates');
 const { createNotification } = require('./notificationController');
 
+// Roles anyone is allowed to sign up as. Admins are created by the superadmin.
+const SELF_SIGNUP_ROLES = ['student', 'alumni', 'teacher'];
+
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
 
@@ -58,8 +61,8 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'All fields are required.' });
     if (password.length < 8)
       return res.status(400).json({ message: 'Password must be at least 8 characters.' });
-    if (role === 'superadmin')
-      return res.status(403).json({ message: 'Cannot register as superadmin.' });
+    if (!SELF_SIGNUP_ROLES.includes(role))
+      return res.status(403).json({ message: 'Please choose student, alumni or teacher.' });
 
     const exists = await User.findOne({ email: email.toLowerCase() });
     if (exists) return res.status(400).json({ message: 'Email already registered. Please login.' });
@@ -120,6 +123,14 @@ exports.verifyEmail = async (req, res) => {
       console.error('❌ Welcome email failed (non-fatal):', emailErr.message);
     }
 
+    if (user.role === 'alumni' && !user.isApproved) {
+      return res.json({
+        success: true,
+        pendingApproval: true,
+        message: 'Email verified! An admin will review your alumni account shortly.',
+      });
+    }
+
     const token = generateToken(user._id);
     res.json({
       success: true,
@@ -139,6 +150,8 @@ exports.verifyEmail = async (req, res) => {
 exports.resendOTP = async (req, res) => {
   try {
     const { email, type } = req.body;
+    if (!email || !['EMAIL_VERIFY', 'FORGOT_PASSWORD'].includes(type))
+      return res.status(400).json({ message: 'Email and a valid OTP type are required.' });
 
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) return res.status(404).json({ message: 'Email not registered.' });
@@ -181,17 +194,19 @@ exports.login = async (req, res) => {
       const mins = Math.ceil((user.lockUntil - Date.now()) / 60000);
       return res.status(423).json({ message: `Account locked. Try again in ${mins} minute(s).` });
     }
-    if (!user.isActive) return res.status(401).json({ message: 'Account deactivated. Contact admin.' });
-    if (!user.isEmailVerified)
-      return res.status(401).json({ message: 'Verify your email before logging in.', needsVerification: true, email: user.email });
-    if (user.role === 'alumni' && !user.isApproved)
-      return res.status(401).json({ message: 'Your alumni account is pending admin approval.' });
 
+    // Password first, so account status is only shown to the real owner
     const match = await user.comparePassword(password);
     if (!match) {
       await user.incrementLoginAttempts();
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
+
+    if (!user.isActive) return res.status(401).json({ message: 'Account deactivated. Contact admin.' });
+    if (!user.isEmailVerified)
+      return res.status(401).json({ message: 'Verify your email before logging in.', needsVerification: true, email: user.email });
+    if (user.role === 'alumni' && !user.isApproved)
+      return res.status(401).json({ message: 'Your alumni account is pending admin approval.' });
 
     await User.findByIdAndUpdate(user._id, { $set: { loginAttempts: 0, lastLogin: new Date() }, $unset: { lockUntil: 1 } });
 
@@ -244,8 +259,13 @@ exports.verifyResetOTP = async (req, res) => {
     const result = await verifyOTPRecord(email, otp, 'FORGOT_PASSWORD');
     if (result.error) return res.status(400).json({ message: result.error });
 
-    // Mark OTP as used but DON'T delete — will be checked in resetPassword
-    res.json({ success: true, message: 'OTP verified. Proceed to set new password.' });
+    // The OTP is spent now. The reset token is what proves it in the next step.
+    const resetToken = jwt.sign(
+      { email: email.toLowerCase(), purpose: 'password-reset' },
+      process.env.JWT_SECRET,
+      { expiresIn: '10m' }
+    );
+    res.json({ success: true, message: 'OTP verified. Proceed to set new password.', resetToken });
   } catch (err) {
     console.error('VerifyResetOTP:', err);
     res.status(500).json({ message: 'Verification failed.' });
@@ -257,30 +277,30 @@ exports.verifyResetOTP = async (req, res) => {
 // ════════════════════════════════════════════════════════
 exports.resetPassword = async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
-    if (!email || !otp || !newPassword)
+    const { resetToken, newPassword } = req.body;
+    if (!resetToken || !newPassword)
       return res.status(400).json({ message: 'All fields are required.' });
     if (newPassword.length < 8)
       return res.status(400).json({ message: 'Password must be at least 8 characters.' });
 
-    // Check that OTP was already verified (isUsed:true set by verifyResetOTP)
-    const otpRecord = await OTP.findOne({
-      email: email.toLowerCase(),
-      type: 'FORGOT_PASSWORD',
-      isUsed: true,
-    });
-    if (!otpRecord) {
-      return res.status(400).json({ message: 'OTP not verified. Please verify your OTP first.' });
+    let payload;
+    try {
+      payload = jwt.verify(resetToken, process.env.JWT_SECRET);
+    } catch (e) {
+      return res.status(400).json({ message: 'Reset session expired. Please start again.' });
     }
+    if (payload.purpose !== 'password-reset' || !payload.email)
+      return res.status(400).json({ message: 'Invalid reset session. Please start again.' });
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const email = payload.email;
+    const user = await User.findOne({ email });
     if (!user) return res.status(404).json({ message: 'User not found.' });
 
     user.password = newPassword; // pre-save hook will hash it
     await user.save();
 
     // Clean up OTPs
-    await OTP.deleteMany({ email: email.toLowerCase(), type: 'FORGOT_PASSWORD' });
+    await OTP.deleteMany({ email, type: 'FORGOT_PASSWORD' });
 
     res.json({ success: true, message: 'Password reset successful! You can now login.' });
   } catch (err) {

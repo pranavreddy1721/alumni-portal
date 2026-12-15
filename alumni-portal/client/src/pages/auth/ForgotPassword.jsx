@@ -23,21 +23,21 @@ function StepEmail({ onNext }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <p style={{ color: '#64748b', fontSize: 14, marginBottom: 20, textAlign: 'center' }}>
+      <p style={{ color: '#5d6f68', fontSize: 14, marginBottom: 20, textAlign: 'center' }}>
         Enter your registered email and we'll send you an OTP.
       </p>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Registered Email</label>
+      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#34453f', marginBottom: 6 }}>Registered Email</label>
       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@college.edu"
-        style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #e2e8f0', fontSize: 14, outline: 'none', background: '#f8fafc', color: '#1e293b', boxSizing: 'border-box', marginBottom: 20 }}
-        onFocus={(e) => { e.target.style.borderColor = '#3b82f6'; e.target.style.background = '#fff'; }}
-        onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; e.target.style.background = '#f8fafc'; }}
+        style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #d6e0db', fontSize: 14, outline: 'none', background: '#f6f9f7', color: '#1d2b26', boxSizing: 'border-box', marginBottom: 20 }}
+        onFocus={(e) => { e.target.style.borderColor = '#4f7f6c'; e.target.style.background = '#fff'; }}
+        onBlur={(e) => { e.target.style.borderColor = '#d6e0db'; e.target.style.background = '#f6f9f7'; }}
       />
-      <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
-        <p style={{ color: '#1e40af', fontSize: 12, lineHeight: 1.6 }}>
+      <div style={{ background: '#e8f0ec', border: '1px solid #c9ddd3', borderRadius: 10, padding: '12px 14px', marginBottom: 20 }}>
+        <p style={{ color: '#274a3d', fontSize: 12, lineHeight: 1.6 }}>
           💡 <strong>Steps:</strong> Enter email → Receive OTP → Verify OTP → Set new password
         </p>
       </div>
-      <button type="submit" disabled={loading} style={{ width: '100%', padding: '14px', background: loading ? '#93c5fd' : 'linear-gradient(135deg, #f97316, #ea580c)', color: '#fff', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 4px 16px rgba(249,115,22,0.4)' }}>
+      <button type="submit" disabled={loading} style={{ width: '100%', padding: '14px', background: loading ? '#a8c4b8' : 'linear-gradient(135deg, #f97316, #ea580c)', color: '#fff', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 4px 16px rgba(249,115,22,0.4)' }}>
         {loading ? '⏳ Sending OTP...' : '📧 Send Reset OTP'}
       </button>
     </form>
@@ -76,17 +76,17 @@ function StepOTP({ email, onNext }) {
 
   return (
     <div>
-      <p style={{ color: '#64748b', fontSize: 14, marginBottom: 4, textAlign: 'center' }}>OTP sent to</p>
-      <p style={{ color: '#1e293b', fontWeight: 700, textAlign: 'center', marginBottom: 24 }}>{email}</p>
+      <p style={{ color: '#5d6f68', fontSize: 14, marginBottom: 4, textAlign: 'center' }}>OTP sent to</p>
+      <p style={{ color: '#1d2b26', fontWeight: 700, textAlign: 'center', marginBottom: 24 }}>{email}</p>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginBottom: 24 }}>
         {otp.map((digit, i) => (
           <input key={i} ref={(el) => (refArr[i] = el)} maxLength={1} value={digit}
             onChange={(e) => handleChange(i, e.target.value)} onKeyDown={(e) => handleKeyDown(i, e)}
-            style={{ width: 48, height: 56, textAlign: 'center', fontSize: 24, fontWeight: 800, borderRadius: 12, border: `2px solid ${digit ? '#f97316' : '#e2e8f0'}`, background: digit ? '#fff7ed' : '#f8fafc', outline: 'none' }}
+            style={{ width: 48, height: 56, textAlign: 'center', fontSize: 24, fontWeight: 800, borderRadius: 12, border: `2px solid ${digit ? '#f97316' : '#d6e0db'}`, background: digit ? '#fff7ed' : '#f6f9f7', outline: 'none' }}
           />
         ))}
       </div>
-      <button onClick={handleVerify} disabled={loading || otp.join('').length !== 6} style={{ width: '100%', padding: '14px', background: otp.join('').length === 6 ? 'linear-gradient(135deg, #f97316, #ea580c)' : '#e2e8f0', color: otp.join('').length === 6 ? '#fff' : '#94a3b8', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: otp.join('').length === 6 ? 'pointer' : 'not-allowed' }}>
+      <button onClick={handleVerify} disabled={loading || otp.join('').length !== 6} style={{ width: '100%', padding: '14px', background: otp.join('').length === 6 ? 'linear-gradient(135deg, #f97316, #ea580c)' : '#d6e0db', color: otp.join('').length === 6 ? '#fff' : '#8a9b94', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: otp.join('').length === 6 ? 'pointer' : 'not-allowed' }}>
         {loading ? '⏳ Verifying...' : '✅ Verify OTP'}
       </button>
     </div>
@@ -116,21 +116,21 @@ function StepNewPassword({ resetToken }) {
     } finally { setLoading(false); }
   };
 
-  const inp = { width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #e2e8f0', fontSize: 14, outline: 'none', background: '#f8fafc', color: '#1e293b', boxSizing: 'border-box', marginBottom: 16 };
+  const inp = { width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #d6e0db', fontSize: 14, outline: 'none', background: '#f6f9f7', color: '#1d2b26', boxSizing: 'border-box', marginBottom: 16 };
 
   return (
     <form onSubmit={handleSubmit}>
-      <p style={{ color: '#64748b', fontSize: 14, marginBottom: 20, textAlign: 'center' }}>Set your new password</p>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>New Password</label>
+      <p style={{ color: '#5d6f68', fontSize: 14, marginBottom: 20, textAlign: 'center' }}>Set your new password</p>
+      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#34453f', marginBottom: 6 }}>New Password</label>
       <div style={{ position: 'relative', marginBottom: 16 }}>
         <input type={show ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
           placeholder="Min 8 chars, 1 uppercase, 1 number" style={{ ...inp, marginBottom: 0, paddingRight: 44 }} />
         <button type="button" onClick={() => setShow(!show)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: 16 }}>{show ? '🙈' : '👁️'}</button>
       </div>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Confirm Password</label>
+      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#34453f', marginBottom: 6 }}>Confirm Password</label>
       <input type="password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })}
         placeholder="Repeat your password" style={inp} />
-      <button type="submit" disabled={loading} style={{ width: '100%', padding: '14px', background: loading ? '#93c5fd' : 'linear-gradient(135deg, #059669, #047857)', color: '#fff', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 4px 16px rgba(5,150,105,0.4)' }}>
+      <button type="submit" disabled={loading} style={{ width: '100%', padding: '14px', background: loading ? '#a8c4b8' : 'linear-gradient(135deg, #059669, #047857)', color: '#fff', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 4px 16px rgba(5,150,105,0.4)' }}>
         {loading ? '⏳ Resetting...' : '🔐 Reset Password'}
       </button>
     </form>
@@ -146,12 +146,12 @@ export default function ForgotPassword() {
   const steps = ['Enter Email', 'Verify OTP', 'New Password'];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #16302a 0%, #1f3d34 50%, #16302a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div style={{ width: '100%', maxWidth: 420 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div style={{ fontSize: 56, marginBottom: 12 }}>🔐</div>
           <h1 style={{ color: '#fff', fontSize: 26, fontWeight: 900, margin: 0 }}>Forgot Password?</h1>
-          <p style={{ color: '#93c5fd', marginTop: 8, fontSize: 14 }}>No worries! We'll help you reset it.</p>
+          <p style={{ color: '#a8c4b8', marginTop: 8, fontSize: 14 }}>No worries! We'll help you reset it.</p>
         </div>
 
         <div style={{ background: '#fff', borderRadius: 24, padding: 32, boxShadow: '0 24px 64px rgba(0,0,0,0.3)' }}>
@@ -160,12 +160,12 @@ export default function ForgotPassword() {
             {steps.map((s, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1 }}>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: i + 1 <= step ? '#2563eb' : '#e2e8f0', color: i + 1 <= step ? '#fff' : '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: i + 1 <= step ? '#2f5648' : '#d6e0db', color: i + 1 <= step ? '#fff' : '#8a9b94', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
                     {i + 1 < step ? '✓' : i + 1}
                   </div>
-                  <span style={{ fontSize: 10, color: i + 1 <= step ? '#2563eb' : '#94a3b8', marginTop: 4, fontWeight: i + 1 === step ? 700 : 400 }}>{s}</span>
+                  <span style={{ fontSize: 10, color: i + 1 <= step ? '#2f5648' : '#8a9b94', marginTop: 4, fontWeight: i + 1 === step ? 700 : 400 }}>{s}</span>
                 </div>
-                {i < 2 && <div style={{ height: 2, flex: 1, background: i + 1 < step ? '#2563eb' : '#e2e8f0', margin: '0 4px', marginBottom: 16 }} />}
+                {i < 2 && <div style={{ height: 2, flex: 1, background: i + 1 < step ? '#2f5648' : '#d6e0db', margin: '0 4px', marginBottom: 16 }} />}
               </div>
             ))}
           </div>
@@ -175,7 +175,7 @@ export default function ForgotPassword() {
           {step === 3 && <StepNewPassword resetToken={resetToken} />}
 
           <p style={{ textAlign: 'center', marginTop: 20, fontSize: 13 }}>
-            <Link to="/login" style={{ color: '#94a3b8', textDecoration: 'none' }}>← Back to Login</Link>
+            <Link to="/login" style={{ color: '#8a9b94', textDecoration: 'none' }}>← Back to Login</Link>
           </p>
         </div>
       </div>

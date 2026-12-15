@@ -2,15 +2,15 @@ import { useState, useEffect } from 'react';
 import API from '../../services/api';
 import toast from 'react-hot-toast';
 
-var ROLE_COLORS = { student:'#2563eb', alumni:'#059669', teacher:'#7c3aed', admin:'#d97706', superadmin:'#dc2626' };
+var ROLE_COLORS = { student:'#2f5648', alumni:'#059669', teacher:'#7c3aed', admin:'#d97706', superadmin:'#dc2626' };
 var ALL_ROLES   = ['student','alumni','teacher','admin','superadmin'];
 
 function StatCard(props) {
   return (
-    <div style={{ background:'#fff',borderRadius:16,padding:'20px 24px',border:'1px solid #e2e8f0',boxShadow:'0 1px 3px rgba(0,0,0,0.05)' }}>
+    <div style={{ background:'#fff',borderRadius:16,padding:'20px 24px',border:'1px solid #d6e0db',boxShadow:'0 1px 3px rgba(0,0,0,0.05)' }}>
       <div style={{ width:44,height:44,borderRadius:12,background:props.color+'22',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:12 }}>{props.emoji}</div>
-      <p style={{ fontSize:28,fontWeight:800,color:'#1e293b',margin:0 }}>{props.value}</p>
-      <p style={{ fontSize:13,color:'#64748b',marginTop:4 }}>{props.label}</p>
+      <p style={{ fontSize:28,fontWeight:800,color:'#1d2b26',margin:0 }}>{props.value}</p>
+      <p style={{ fontSize:13,color:'#5d6f68',marginTop:4 }}>{props.label}</p>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export default function SuperAdminDashboard() {
 
   function clearFilters() { setSearch(''); setRoleFilter(''); fetchUsers(1,'',''); }
 
-  var inpStyle = { width:'100%',padding:'10px 14px',borderRadius:10,border:'1.5px solid #e2e8f0',fontSize:14,outline:'none',boxSizing:'border-box',background:'#f8fafc',color:'#1e293b' };
+  var inpStyle = { width:'100%',padding:'10px 14px',borderRadius:10,border:'1.5px solid #d6e0db',fontSize:14,outline:'none',boxSizing:'border-box',background:'#f6f9f7',color:'#1d2b26' };
 
   var usersByRole = (stats && stats.usersByRole) ? stats.usersByRole : [];
   var maxCount    = Math.max.apply(null, usersByRole.map(function(x){ return x.count; }).concat([1]));
@@ -110,8 +110,8 @@ export default function SuperAdminDashboard() {
       {/* Header */}
       <div style={{ display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:24,flexWrap:'wrap',gap:12 }}>
         <div>
-          <h1 style={{ fontSize:24,fontWeight:800,color:'#1e293b',margin:0 }}>Super Admin — System Overview 🛡️</h1>
-          <p style={{ color:'#64748b',marginTop:6,fontSize:14 }}>Full control over the Alumni Portal.</p>
+          <h1 style={{ fontSize:24,fontWeight:800,color:'#1d2b26',margin:0 }}>Super Admin — System Overview 🛡️</h1>
+          <p style={{ color:'#5d6f68',marginTop:6,fontSize:14 }}>Full control over the Alumni Portal.</p>
         </div>
         <button onClick={function(){ setShowForm(!showForm); }}
           style={{ padding:'10px 20px',background:'#dc2626',color:'#fff',border:'none',borderRadius:12,fontWeight:700,fontSize:14,cursor:'pointer' }}>
@@ -122,13 +122,13 @@ export default function SuperAdminDashboard() {
       {/* Create Admin */}
       {showForm && (
         <div style={{ background:'#fff',borderRadius:16,padding:24,border:'2px solid #fca5a5',marginBottom:24 }}>
-          <h3 style={{ margin:'0 0 16px',color:'#1e293b',fontSize:16,fontWeight:700 }}>🛡️ Create New Admin</h3>
+          <h3 style={{ margin:'0 0 16px',color:'#1d2b26',fontSize:16,fontWeight:700 }}>🛡️ Create New Admin</h3>
           <form onSubmit={handleCreateAdmin}>
             <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12,marginBottom:14 }}>
               {[{key:'name',label:'Full Name',ph:'Admin Name',type:'text'},{key:'email',label:'Email',ph:'admin@college.edu',type:'email'},{key:'password',label:'Password',ph:'Min 8 chars',type:'password'}].map(function(f) {
                 return (
                   <div key={f.key}>
-                    <label style={{ display:'block',fontSize:12,fontWeight:600,color:'#374151',marginBottom:6 }}>{f.label}</label>
+                    <label style={{ display:'block',fontSize:12,fontWeight:600,color:'#34453f',marginBottom:6 }}>{f.label}</label>
                     <input type={f.type} value={newAdmin[f.key]}
                       onChange={function(evt) { var v = evt.target.value; setNewAdmin(function(prev){ return Object.assign({},prev,{[f.key]:v}); }); }}
                       placeholder={f.ph} style={inpStyle} />
@@ -145,20 +145,20 @@ export default function SuperAdminDashboard() {
 
       {/* Stats */}
       <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:16,marginBottom:28 }}>
-        <StatCard emoji="👥" label="Total Users"    value={(stats && stats.totalUsers)   || 0} color="#2563eb" />
+        <StatCard emoji="👥" label="Total Users"    value={(stats && stats.totalUsers)   || 0} color="#2f5648" />
         <StatCard emoji="💼" label="Active Jobs"    value={(stats && stats.totalJobs)    || 0} color="#059669" />
         <StatCard emoji="📅" label="Total Events"   value={(stats && stats.totalEvents)  || 0} color="#7c3aed" />
         <StatCard emoji="⏳" label="Pending Alumni" value={(stats && stats.pendingAlumni)|| 0} color="#d97706" />
       </div>
 
       {/* Tabs */}
-      <div style={{ display:'flex',gap:4,background:'#f1f5f9',borderRadius:12,padding:4,marginBottom:20,width:'fit-content' }}>
+      <div style={{ display:'flex',gap:4,background:'#e9efec',borderRadius:12,padding:4,marginBottom:20,width:'fit-content' }}>
         {[{id:'overview',label:'📊 Overview'},{id:'users',label:'👥 All Users'}].map(function(tab) {
           var active = activeTab === tab.id;
           return (
             <button key={tab.id} onClick={function(){ setActiveTab(tab.id); }}
               style={{ padding:'8px 20px',borderRadius:10,border:'none',cursor:'pointer',fontWeight:active?700:500,fontSize:14,
-                background:active?'#fff':'transparent',color:active?'#1e293b':'#64748b',
+                background:active?'#fff':'transparent',color:active?'#1d2b26':'#5d6f68',
                 boxShadow:active?'0 1px 4px rgba(0,0,0,0.1)':'none' }}>
               {tab.label}
             </button>
@@ -169,20 +169,20 @@ export default function SuperAdminDashboard() {
       {/* Overview */}
       {activeTab === 'overview' && (
         <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:20 }}>
-          <div style={{ background:'#fff',borderRadius:16,padding:20,border:'1px solid #e2e8f0' }}>
-            <h2 style={{ fontSize:16,fontWeight:700,color:'#1e293b',margin:'0 0 20px' }}>📊 Users by Role</h2>
+          <div style={{ background:'#fff',borderRadius:16,padding:20,border:'1px solid #d6e0db' }}>
+            <h2 style={{ fontSize:16,fontWeight:700,color:'#1d2b26',margin:'0 0 20px' }}>📊 Users by Role</h2>
             {ALL_ROLES.map(function(role) {
               var found = usersByRole.find(function(x){ return x._id === role; });
               var count = found ? found.count : 0;
               var pct   = Math.round((count / maxCount) * 100);
-              var col   = ROLE_COLORS[role] || '#64748b';
+              var col   = ROLE_COLORS[role] || '#5d6f68';
               return (
                 <div key={role} style={{ marginBottom:16 }}>
                   <div style={{ display:'flex',justifyContent:'space-between',marginBottom:6 }}>
-                    <span style={{ fontSize:13,fontWeight:600,color:'#374151',textTransform:'capitalize' }}>{role}</span>
-                    <span style={{ fontSize:13,fontWeight:700,color:'#1e293b' }}>{count}</span>
+                    <span style={{ fontSize:13,fontWeight:600,color:'#34453f',textTransform:'capitalize' }}>{role}</span>
+                    <span style={{ fontSize:13,fontWeight:700,color:'#1d2b26' }}>{count}</span>
                   </div>
-                  <div style={{ height:8,background:'#f1f5f9',borderRadius:999,overflow:'hidden' }}>
+                  <div style={{ height:8,background:'#e9efec',borderRadius:999,overflow:'hidden' }}>
                     <div style={{ height:'100%',width:pct+'%',background:col,borderRadius:999 }} />
                   </div>
                 </div>
@@ -190,19 +190,19 @@ export default function SuperAdminDashboard() {
             })}
           </div>
 
-          <div style={{ background:'#fff',borderRadius:16,padding:20,border:'1px solid #e2e8f0' }}>
+          <div style={{ background:'#fff',borderRadius:16,padding:20,border:'1px solid #d6e0db' }}>
             <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16 }}>
-              <h2 style={{ fontSize:16,fontWeight:700,color:'#1e293b',margin:0 }}>🕐 Recent Registrations</h2>
-              <button onClick={function(){ setActiveTab('users'); }} style={{ fontSize:12,color:'#2563eb',fontWeight:600,background:'none',border:'none',cursor:'pointer' }}>View All →</button>
+              <h2 style={{ fontSize:16,fontWeight:700,color:'#1d2b26',margin:0 }}>🕐 Recent Registrations</h2>
+              <button onClick={function(){ setActiveTab('users'); }} style={{ fontSize:12,color:'#2f5648',fontWeight:600,background:'none',border:'none',cursor:'pointer' }}>View All →</button>
             </div>
             {((stats && stats.recentUsers) || []).map(function(u) {
-              var col = ROLE_COLORS[u.role] || '#64748b';
+              var col = ROLE_COLORS[u.role] || '#5d6f68';
               return (
-                <div key={u._id} style={{ display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderBottom:'1px solid #f8fafc' }}>
+                <div key={u._id} style={{ display:'flex',alignItems:'center',gap:10,padding:'10px 0',borderBottom:'1px solid #f6f9f7' }}>
                   <div style={{ width:36,height:36,borderRadius:'50%',background:col+'22',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:col,fontSize:14,flexShrink:0 }}>{u.name[0]}</div>
                   <div style={{ flex:1,minWidth:0 }}>
-                    <p style={{ fontWeight:600,color:'#1e293b',fontSize:13,margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{u.name}</p>
-                    <p style={{ color:'#94a3b8',fontSize:11,margin:'2px 0 0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{u.email}</p>
+                    <p style={{ fontWeight:600,color:'#1d2b26',fontSize:13,margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{u.name}</p>
+                    <p style={{ color:'#8a9b94',fontSize:11,margin:'2px 0 0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{u.email}</p>
                   </div>
                   <span style={{ fontSize:10,color:col,background:col+'18',padding:'2px 8px',borderRadius:999,fontWeight:700,textTransform:'capitalize',flexShrink:0 }}>{u.role}</span>
                 </div>
@@ -217,7 +217,7 @@ export default function SuperAdminDashboard() {
         <div>
           <div style={{ display:'flex',gap:10,marginBottom:16,flexWrap:'wrap' }}>
             <div style={{ position:'relative',flex:1,minWidth:200 }}>
-              <span style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',fontSize:14,color:'#94a3b8' }}>🔍</span>
+              <span style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',fontSize:14,color:'#8a9b94' }}>🔍</span>
               <input value={search} onChange={function(evt){ setSearch(evt.target.value); }}
                 placeholder="Search by name or email..." style={Object.assign({},inpStyle,{paddingLeft:36})} />
             </div>
@@ -227,45 +227,45 @@ export default function SuperAdminDashboard() {
               {ALL_ROLES.map(function(r){ return <option key={r} value={r}>{r}</option>; })}
             </select>
             <button onClick={clearFilters}
-              style={{ padding:'10px 16px',background:'#f8fafc',border:'1.5px solid #e2e8f0',borderRadius:10,fontSize:13,fontWeight:600,color:'#64748b',cursor:'pointer' }}>
+              style={{ padding:'10px 16px',background:'#f6f9f7',border:'1.5px solid #d6e0db',borderRadius:10,fontSize:13,fontWeight:600,color:'#5d6f68',cursor:'pointer' }}>
               Clear
             </button>
           </div>
 
-          <div style={{ background:'#fff',borderRadius:16,border:'1px solid #e2e8f0',overflow:'hidden' }}>
-            <div style={{ padding:'14px 20px',borderBottom:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center' }}>
-              <span style={{ fontWeight:700,fontSize:15,color:'#1e293b' }}>All Users</span>
-              <span style={{ fontSize:13,color:'#64748b' }}>{total} total</span>
+          <div style={{ background:'#fff',borderRadius:16,border:'1px solid #d6e0db',overflow:'hidden' }}>
+            <div style={{ padding:'14px 20px',borderBottom:'1px solid #e9efec',display:'flex',justifyContent:'space-between',alignItems:'center' }}>
+              <span style={{ fontWeight:700,fontSize:15,color:'#1d2b26' }}>All Users</span>
+              <span style={{ fontSize:13,color:'#5d6f68' }}>{total} total</span>
             </div>
 
             {loading ? (
-              <div style={{ padding:48,textAlign:'center',color:'#94a3b8' }}>⏳ Loading users...</div>
+              <div style={{ padding:48,textAlign:'center',color:'#8a9b94' }}>⏳ Loading users...</div>
             ) : users.length === 0 ? (
-              <div style={{ padding:48,textAlign:'center',color:'#94a3b8' }}>
+              <div style={{ padding:48,textAlign:'center',color:'#8a9b94' }}>
                 <div style={{ fontSize:40,marginBottom:8 }}>👥</div>
-                <p style={{ fontWeight:600,color:'#64748b' }}>No users found</p>
+                <p style={{ fontWeight:600,color:'#5d6f68' }}>No users found</p>
               </div>
             ) : (
               <div style={{ overflowX:'auto' }}>
                 <table style={{ width:'100%',borderCollapse:'collapse',fontSize:14 }}>
                   <thead>
-                    <tr style={{ borderBottom:'2px solid #f1f5f9',background:'#fafafa' }}>
+                    <tr style={{ borderBottom:'2px solid #e9efec',background:'#fafafa' }}>
                       {['User','Role','Verified','Status','Joined','Actions'].map(function(h) {
-                        return <th key={h} style={{ textAlign:'left',padding:'10px 14px',color:'#64748b',fontWeight:600,fontSize:11,textTransform:'uppercase',letterSpacing:0.5,whiteSpace:'nowrap' }}>{h}</th>;
+                        return <th key={h} style={{ textAlign:'left',padding:'10px 14px',color:'#5d6f68',fontWeight:600,fontSize:11,textTransform:'uppercase',letterSpacing:0.5,whiteSpace:'nowrap' }}>{h}</th>;
                       })}
                     </tr>
                   </thead>
                   <tbody>
                     {users.map(function(u) {
-                      var col = ROLE_COLORS[u.role] || '#64748b';
+                      var col = ROLE_COLORS[u.role] || '#5d6f68';
                       return (
-                        <tr key={u._id} style={{ borderBottom:'1px solid #f8fafc' }}>
+                        <tr key={u._id} style={{ borderBottom:'1px solid #f6f9f7' }}>
                           <td style={{ padding:'12px 14px' }}>
                             <div style={{ display:'flex',alignItems:'center',gap:8 }}>
                               <div style={{ width:34,height:34,borderRadius:'50%',background:col+'22',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:col,fontSize:13,flexShrink:0 }}>{u.name[0]}</div>
                               <div>
-                                <p style={{ fontWeight:600,color:'#1e293b',margin:0,fontSize:13 }}>{u.name}</p>
-                                <p style={{ color:'#94a3b8',fontSize:11,margin:0 }}>{u.email}</p>
+                                <p style={{ fontWeight:600,color:'#1d2b26',margin:0,fontSize:13 }}>{u.name}</p>
+                                <p style={{ color:'#8a9b94',fontSize:11,margin:0 }}>{u.email}</p>
                               </div>
                             </div>
                           </td>
@@ -278,7 +278,7 @@ export default function SuperAdminDashboard() {
                               {u.isActive ? 'Active' : 'Inactive'}
                             </span>
                           </td>
-                          <td style={{ padding:'12px 14px',color:'#64748b',fontSize:12,whiteSpace:'nowrap' }}>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
+                          <td style={{ padding:'12px 14px',color:'#5d6f68',fontSize:12,whiteSpace:'nowrap' }}>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
                           <td style={{ padding:'12px 14px' }}>
                             <div style={{ display:'flex',gap:6 }}>
                               <button onClick={function(){ toggleActive(u._id); }}
@@ -302,23 +302,23 @@ export default function SuperAdminDashboard() {
             )}
 
             {pages > 1 && (
-              <div style={{ padding:'14px 20px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'center',alignItems:'center',gap:6,flexWrap:'wrap' }}>
+              <div style={{ padding:'14px 20px',borderTop:'1px solid #e9efec',display:'flex',justifyContent:'center',alignItems:'center',gap:6,flexWrap:'wrap' }}>
                 <button onClick={function(){ fetchUsers(Math.max(1,page-1)); }} disabled={page===1}
-                  style={{ padding:'8px 14px',borderRadius:8,border:'1.5px solid #e2e8f0',background:'#fff',color:page===1?'#cbd5e1':'#374151',fontWeight:600,fontSize:13,cursor:page===1?'not-allowed':'pointer' }}>← Prev</button>
+                  style={{ padding:'8px 14px',borderRadius:8,border:'1.5px solid #d6e0db',background:'#fff',color:page===1?'#c5d2cb':'#34453f',fontWeight:600,fontSize:13,cursor:page===1?'not-allowed':'pointer' }}>← Prev</button>
                 {Array.from({length:pages}).map(function(_,i) {
                   var p = i+1;
                   return (
                     <button key={p} onClick={function(){ fetchUsers(p); }}
                       style={{ width:36,height:36,borderRadius:8,border:'1.5px solid',fontWeight:700,fontSize:13,cursor:'pointer',
-                        borderColor:p===page?'#dc2626':'#e2e8f0',
+                        borderColor:p===page?'#dc2626':'#d6e0db',
                         background:p===page?'#dc2626':'#fff',
-                        color:p===page?'#fff':'#374151' }}>
+                        color:p===page?'#fff':'#34453f' }}>
                       {p}
                     </button>
                   );
                 })}
                 <button onClick={function(){ fetchUsers(Math.min(pages,page+1)); }} disabled={page===pages}
-                  style={{ padding:'8px 14px',borderRadius:8,border:'1.5px solid #e2e8f0',background:'#fff',color:page===pages?'#cbd5e1':'#374151',fontWeight:600,fontSize:13,cursor:page===pages?'not-allowed':'pointer' }}>Next →</button>
+                  style={{ padding:'8px 14px',borderRadius:8,border:'1.5px solid #d6e0db',background:'#fff',color:page===pages?'#c5d2cb':'#34453f',fontWeight:600,fontSize:13,cursor:page===pages?'not-allowed':'pointer' }}>Next →</button>
               </div>
             )}
           </div>

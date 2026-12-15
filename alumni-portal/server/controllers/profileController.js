@@ -1,5 +1,6 @@
 const Profile = require('../models/Profile');
 const User    = require('../models/User');
+const escapeRegex = require('../utils/escapeRegex');
 
 // ── GET my profile ────────────────────────────────────────
 exports.getMyProfile = async (req, res) => {
@@ -98,8 +99,8 @@ exports.searchAlumni = async (req, res) => {
     const profileFilter = {};
     if (skills)      profileFilter.skills = { $in: skills.split(',').map(s => s.trim()) };
     if (company)     profileFilter.$or = [
-      { currentCompany: new RegExp(company, 'i') },
-      { company: new RegExp(company, 'i') }
+      { currentCompany: new RegExp(escapeRegex(company), 'i') },
+      { company: new RegExp(escapeRegex(company), 'i') }
     ];
     if (batch || passOutYear) {
       const yr = batch || passOutYear;
@@ -110,7 +111,7 @@ exports.searchAlumni = async (req, res) => {
     if (mentorship === 'true') profileFilter.isAvailableForMentorship = true;
 
     const userFilter = { role: 'alumni', isApproved: true, isActive: true };
-    if (name) userFilter.name = new RegExp(name, 'i');
+    if (name) userFilter.name = new RegExp(escapeRegex(name), 'i');
 
     const alumni = await User.find(userFilter).select('_id');
     profileFilter.userId = { $in: alumni.map(u => u._id) };
@@ -132,10 +133,10 @@ exports.searchTeachers = async (req, res) => {
     const { department, name, page = 1, limit = 12 } = req.query;
 
     const profileFilter = {};
-    if (department) profileFilter.teacherDepartment = new RegExp(department, 'i');
+    if (department) profileFilter.teacherDepartment = new RegExp(escapeRegex(department), 'i');
 
     const userFilter = { role: 'teacher', isActive: true };
-    if (name) userFilter.name = new RegExp(name, 'i');
+    if (name) userFilter.name = new RegExp(escapeRegex(name), 'i');
 
     const teachers = await User.find(userFilter).select('_id');
     profileFilter.userId = { $in: teachers.map(u => u._id) };
@@ -157,11 +158,11 @@ exports.searchStudents = async (req, res) => {
     const { department, year, name, page = 1, limit = 12 } = req.query;
 
     const profileFilter = {};
-    if (department) profileFilter.department = new RegExp(department, 'i');
+    if (department) profileFilter.department = new RegExp(escapeRegex(department), 'i');
     if (year)       profileFilter.year = year;
 
     const userFilter = { role: 'student', isActive: true };
-    if (name) userFilter.name = new RegExp(name, 'i');
+    if (name) userFilter.name = new RegExp(escapeRegex(name), 'i');
 
     const students = await User.find(userFilter).select('_id');
     profileFilter.userId = { $in: students.map(u => u._id) };

@@ -16,7 +16,7 @@
 <p>
   <img src="https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" />
   <img src="https://img.shields.io/badge/Cloudinary-Media-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white" />
-  <img src="https://img.shields.io/badge/Nodemailer-OTP%20Email-22B573?style=for-the-badge&logo=gmail&logoColor=white" />
+  <img src="https://img.shields.io/badge/Brevo-OTP%20Email-22B573?style=for-the-badge&logo=maildotru&logoColor=white" />
   <img src="https://img.shields.io/badge/bcrypt-Password%20Hash-FF6B6B?style=for-the-badge&logo=letsencrypt&logoColor=white" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" />
 </p>
@@ -147,7 +147,7 @@
 | **Socket.io** | 4.6.1 | WebSocket server for real-time chat |
 | **bcryptjs** | 2.4.3 | Password hashing (12 salt rounds) |
 | **jsonwebtoken** | 9.0.2 | JWT generation & verification (7-day expiry) |
-| **Nodemailer** | 6.9.7 | SMTP email via Gmail — OTP + welcome emails |
+| **Brevo API** | — | Transactional email over HTTPS — OTP + welcome emails |
 | **Helmet** | 7.0.0 | HTTP security headers |
 | **express-rate-limit** | 7.1.0 | Rate limiting — 20 auth req/15min, 5 OTP req/min |
 | **express-mongo-sanitize** | 2.2.0 | Prevents NoSQL injection attacks |
@@ -168,7 +168,7 @@
 |---|---|
 | <img src="https://res.cloudinary.com/cloudinary/image/upload/c_scale,w_20/v1/logo/cloudinary_icon_blue.png" width="20"/> **Cloudinary** | Avatar images (500×500 face-crop), Resume PDFs, Event banners |
 | **MongoDB Atlas** | Managed cloud database with automatic backups |
-| **Gmail SMTP** | Transactional emails (OTP, welcome, approvals) |
+| **Brevo** | Transactional emails (OTP, welcome, approvals) |
 
 ---
 
@@ -253,7 +253,7 @@ alumni-portal/
     │   ├── userRoutes.js            # /api/users/*
     │   └── adminRoutes.js           # /api/admin/*
     ├── utils/
-    │   ├── sendEmail.js             # Nodemailer Gmail transporter
+    │   ├── sendEmail.js             # Brevo email sender
     │   ├── generateOTP.js           # Cryptographically random 6-digit OTP
     │   └── emailTemplates.js        # HTML email templates (OTP, welcome, approval)
     ├── server.js                    # Express app + Socket.io + DB connect
@@ -420,9 +420,12 @@ Message {
 ### 💬 Messages — `/api/messages`
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/conversations` | ✅ | Get conversation list |
+| `GET` | `/contacts` | ✅ | Get contacts / recent conversations |
 | `GET` | `/:userId` | ✅ | Fetch chat history with a user |
-| `POST` | `/send` | ✅ | Send a message (also emits via Socket.io) |
+| `POST` | `/` | ✅ | Save a message (live delivery is relayed by the client over Socket.io) |
+| `DELETE` | `/:id` | ✅ | Delete a message |
+
+Socket connections must send the login token (`auth: { token }`); chat rooms are limited to the two users in them.
 
 ---
 
@@ -464,11 +467,11 @@ MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/alumni-po
 JWT_SECRET=your_super_secret_jwt_key_minimum_32_chars
 JWT_EXPIRE=7d
 
-# ── Gmail SMTP (for OTP emails) ───────────────────────────────
-# IMPORTANT: Use an App Password, NOT your Gmail password
-# Enable 2FA → Google Account → Security → App Passwords → Generate
-EMAIL_USER=yourname@gmail.com
-EMAIL_PASS=xxxx xxxx xxxx xxxx      # 16-char App Password (spaces included)
+# ── Brevo (for OTP emails) ────────────────────────────────────
+# Create an API key at https://app.brevo.com and verify your sender address
+BREVO_API_KEY=your_brevo_api_key
+EMAIL_FROM_ADDRESS=you@yourdomain.com
+EMAIL_FROM_NAME=Alumni Portal
 
 # ── Cloudinary ────────────────────────────────────────────────
 # Get from: https://cloudinary.com → Dashboard

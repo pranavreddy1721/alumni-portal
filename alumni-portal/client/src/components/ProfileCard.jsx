@@ -6,7 +6,7 @@ export default function ProfileCard({ profile, onConnect, onView }) {
 
   return (
     <div style={{
-      background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e2e8f0',
+      background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #d6e0db',
       transition: 'all 0.2s', cursor: 'default',
       boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
     }}
@@ -18,8 +18,8 @@ export default function ProfileCard({ profile, onConnect, onView }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Avatar name={user?.name} size={48} />
           <div>
-            <div style={{ fontWeight: 700, color: '#1e293b', fontSize: 15 }}>{user?.name}</div>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{profile.designation || 'Alumni'}</div>
+            <div style={{ fontWeight: 700, color: '#1d2b26', fontSize: 15 }}>{user?.name}</div>
+            <div style={{ fontSize: 12, color: '#5d6f68', marginTop: 2 }}>{profile.designation || 'Alumni'}</div>
           </div>
         </div>
         {profile.isAvailableForMentorship && (
@@ -32,17 +32,17 @@ export default function ProfileCard({ profile, onConnect, onView }) {
       {/* Company & Batch */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         {profile.company && (
-          <span style={{ background: '#eff6ff', color: '#2563eb', fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 8 }}>
+          <span style={{ background: '#e8f0ec', color: '#2f5648', fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 8 }}>
             🏢 {profile.company}
           </span>
         )}
         {profile.batch && (
-          <span style={{ background: '#f1f5f9', color: '#475569', fontSize: 12, padding: '4px 10px', borderRadius: 8 }}>
+          <span style={{ background: '#e9efec', color: '#4a5c55', fontSize: 12, padding: '4px 10px', borderRadius: 8 }}>
             🎓 Batch {profile.batch}
           </span>
         )}
         {profile.experience > 0 && (
-          <span style={{ background: '#f1f5f9', color: '#475569', fontSize: 12, padding: '4px 10px', borderRadius: 8 }}>
+          <span style={{ background: '#e9efec', color: '#4a5c55', fontSize: 12, padding: '4px 10px', borderRadius: 8 }}>
             ⏱ {profile.experience}y exp
           </span>
         )}
@@ -52,12 +52,12 @@ export default function ProfileCard({ profile, onConnect, onView }) {
       {skills.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
           {skills.slice(0, 4).map((skill) => (
-            <span key={skill} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#475569', fontSize: 11, padding: '3px 8px', borderRadius: 6 }}>
+            <span key={skill} style={{ background: '#f6f9f7', border: '1px solid #d6e0db', color: '#4a5c55', fontSize: 11, padding: '3px 8px', borderRadius: 6 }}>
               {skill}
             </span>
           ))}
           {skills.length > 4 && (
-            <span style={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#94a3b8', fontSize: 11, padding: '3px 8px', borderRadius: 6 }}>
+            <span style={{ background: '#f6f9f7', border: '1px solid #d6e0db', color: '#8a9b94', fontSize: 11, padding: '3px 8px', borderRadius: 6 }}>
               +{skills.length - 4}
             </span>
           )}
@@ -69,24 +69,24 @@ export default function ProfileCard({ profile, onConnect, onView }) {
         <button
           onClick={() => onConnect?.(profile)}
           style={{
-            flex: 1, padding: '9px 0', background: '#2563eb', color: '#fff',
+            flex: 1, padding: '9px 0', background: '#2f5648', color: '#fff',
             border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer',
             transition: 'background 0.15s',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#1d4ed8'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = '#2563eb'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#234238'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = '#2f5648'; }}
         >
           Connect
         </button>
         <button
           onClick={() => onView?.(profile)}
           style={{
-            flex: 1, padding: '9px 0', background: '#f8fafc', color: '#374151',
-            border: '1.5px solid #e2e8f0', borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: 'pointer',
+            flex: 1, padding: '9px 0', background: '#f6f9f7', color: '#34453f',
+            border: '1.5px solid #d6e0db', borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: 'pointer',
             transition: 'all 0.15s',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#f1f5f9'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = '#f8fafc'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#e9efec'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = '#f6f9f7'; }}
         >
           View Profile
         </button>

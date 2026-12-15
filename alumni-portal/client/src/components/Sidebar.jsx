@@ -1,163 +1,130 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  LayoutDashboard, GraduationCap, Users, Briefcase, CalendarDays, MessageCircle,
+  User, UserCheck, ShieldCheck, BarChart3, Settings, LogOut, ChevronsLeft, ChevronsRight,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Avatar } from './Navbar';
+import '../styles/theme.css';
+import '../styles/shell.css';
 
 const NAV = {
-  student:    [
-    { id:'dashboard', label:'Dashboard',       icon:'🏠' },
-    { id:'alumni',    label:'Find Alumni',      icon:'🎓' },
-    { id:'teachers',  label:'Our Teachers',     icon:'👨‍🏫' },
-    { id:'jobs',      label:'Jobs & Referrals', icon:'💼' },
-    { id:'events',    label:'Events',           icon:'📅' },
-    { id:'chat',      label:'Messages',         icon:'💬' },
-    { id:'profile',   label:'My Profile',       icon:'👤' },
+  student: [
+    { id: 'dashboard', label: 'Dashboard',        icon: LayoutDashboard },
+    { id: 'alumni',    label: 'Find Alumni',      icon: GraduationCap },
+    { id: 'teachers',  label: 'Our Teachers',     icon: Users },
+    { id: 'jobs',      label: 'Jobs & Referrals', icon: Briefcase },
+    { id: 'events',    label: 'Events',           icon: CalendarDays },
+    { id: 'chat',      label: 'Messages',         icon: MessageCircle },
+    { id: 'profile',   label: 'My Profile',       icon: User },
   ],
-  alumni:     [
-    { id:'dashboard', label:'Dashboard',        icon:'🏠' },
-    { id:'students',  label:'Students',         icon:'👨‍🎓' },
-    { id:'teachers',  label:'Teachers',         icon:'👨‍🏫' },
-    { id:'jobs',      label:'Post Jobs',        icon:'💼' },
-    { id:'events',    label:'Events',           icon:'📅' },
-    { id:'chat',      label:'Messages',         icon:'💬' },
-    { id:'profile',   label:'My Profile',       icon:'👤' },
+  alumni: [
+    { id: 'dashboard', label: 'Dashboard',        icon: LayoutDashboard },
+    { id: 'students',  label: 'Students',         icon: GraduationCap },
+    { id: 'teachers',  label: 'Teachers',         icon: Users },
+    { id: 'jobs',      label: 'Post Jobs',        icon: Briefcase },
+    { id: 'events',    label: 'Events',           icon: CalendarDays },
+    { id: 'chat',      label: 'Messages',         icon: MessageCircle },
+    { id: 'profile',   label: 'My Profile',       icon: User },
   ],
-  teacher:    [
-    { id:'dashboard', label:'Dashboard',        icon:'🏠' },
-    { id:'students',  label:'Students',         icon:'👨‍🎓' },
-    { id:'alumni',    label:'Alumni Network',   icon:'🎓' },
-    { id:'events',    label:'Events',           icon:'📅' },
-    { id:'chat',      label:'Messages',         icon:'💬' },
-    { id:'profile',   label:'My Profile',       icon:'👤' },
+  teacher: [
+    { id: 'dashboard', label: 'Dashboard',        icon: LayoutDashboard },
+    { id: 'students',  label: 'Students',         icon: GraduationCap },
+    { id: 'alumni',    label: 'Alumni Network',   icon: Users },
+    { id: 'events',    label: 'Events',           icon: CalendarDays },
+    { id: 'chat',      label: 'Messages',         icon: MessageCircle },
+    { id: 'profile',   label: 'My Profile',       icon: User },
   ],
-  admin:      [
-    { id:'dashboard', label:'Dashboard',        icon:'🏠' },
-    { id:'users',     label:'Manage Users',     icon:'👥' },
-    { id:'approvals', label:'Approvals',        icon:'✅', badge:true },
-    { id:'jobs',      label:'Jobs',             icon:'💼' },
-    { id:'events',    label:'Events',           icon:'📅' },
+  admin: [
+    { id: 'dashboard', label: 'Dashboard',        icon: LayoutDashboard },
+    { id: 'users',     label: 'Manage Users',     icon: Users },
+    { id: 'approvals', label: 'Approvals',        icon: UserCheck, badge: true },
+    { id: 'jobs',      label: 'Jobs',             icon: Briefcase },
+    { id: 'events',    label: 'Events',           icon: CalendarDays },
   ],
   superadmin: [
-    { id:'dashboard', label:'Overview',         icon:'🏠' },
-    { id:'users',     label:'All Users',        icon:'👥' },
-    { id:'admins',    label:'Admins',           icon:'🛡️' },
-    { id:'analytics', label:'Analytics',        icon:'📊' },
-    { id:'settings',  label:'System',           icon:'⚙️' },
+    { id: 'dashboard', label: 'Overview',         icon: LayoutDashboard },
+    { id: 'users',     label: 'All Users',        icon: Users },
+    { id: 'admins',    label: 'Admins',           icon: ShieldCheck },
+    { id: 'analytics', label: 'Analytics',        icon: BarChart3 },
+    { id: 'settings',  label: 'System',           icon: Settings },
   ],
 };
 
-const COLORS = {
-  student:'#2563eb', alumni:'#059669', teacher:'#7c3aed',
-  admin:'#d97706',   superadmin:'#dc2626',
-};
-const LABELS = {
-  student:'Student Portal', alumni:'Alumni Portal', teacher:'Teacher Portal',
-  admin:'Admin Panel',      superadmin:'Super Admin',
+const ROLE_LABELS = {
+  student: 'Student', alumni: 'Alumni', teacher: 'Teacher',
+  admin: 'Admin', superadmin: 'Super admin',
 };
 
-export default function Sidebar({ activeTab, setActiveTab, pendingCount=0, collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
+export default function Sidebar({ activeTab, setActiveTab, pendingCount = 0, collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const { user, logout } = useAuth();
   const items = NAV[user?.role] || NAV.student;
-  const color = COLORS[user?.role] || '#2563eb';
+
+  const navRef = useRef(null);
+  const itemRefs = useRef({});
+  const [pill, setPill] = useState({ top: 0, height: 0, ready: false });
+
+  // The cream pill slides to whichever item is active
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = itemRefs.current[activeTab];
+      if (!el) { setPill((p) => ({ ...p, ready: false })); return; }
+      setPill({ top: el.offsetTop, height: el.offsetHeight, ready: true });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [activeTab, collapsed, items]);
 
   const handleTab = (id) => {
     setActiveTab(id);
-    setMobileOpen?.(false);   // auto-close on mobile after tap
+    setMobileOpen?.(false); // auto-close on mobile after tap
   };
 
   return (
     <>
       {/* Mobile overlay */}
-      <div
-        className={`sidebar-overlay ${mobileOpen ? 'open' : ''}`}
-        onClick={() => setMobileOpen?.(false)}
-      />
+      <div className={`sidebar-overlay ${mobileOpen ? 'open' : ''}`} onClick={() => setMobileOpen?.(false)} />
 
-      <div
-        className={`sidebar-mobile-hidden ${mobileOpen ? 'sidebar-mobile-open' : ''}`}
-        style={{
-          width: collapsed ? 64 : 240,
-          minWidth: collapsed ? 64 : 240,
-          height: '100vh',
-          background: '#ffffff',
-          borderRight: '1px solid #e2e8f0',
-          display: 'flex',
-          flexDirection: 'column',
-          transition: 'all 0.25s ease',
-          flexShrink: 0,
-          overflow: 'hidden',
-          zIndex: 50,
-        }}
-      >
-        {/* Header */}
-        <div style={{
-          padding: collapsed ? '16px 8px' : '18px 16px',
-          background: `linear-gradient(135deg, ${color}, ${color}dd)`,
-          display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0,
-        }}>
-          <div style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.2)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, flexShrink:0 }}>🎓</div>
+      <aside className={`shell-side sidebar-mobile-hidden ${mobileOpen ? 'sidebar-mobile-open' : ''} ${collapsed ? 'is-collapsed' : ''}`}>
+        <div className="shell-profile">
+          <span className="shell-avatar-ring"><Avatar name={user?.name} size={collapsed ? 40 : 64} url={user?.avatar} /></span>
           {!collapsed && (
-            <div style={{ overflow:'hidden' }}>
-              <div style={{ color:'#fff', fontWeight:800, fontSize:13, lineHeight:1.2, whiteSpace:'nowrap' }}>Alumni Portal</div>
-              <div style={{ color:'rgba(255,255,255,0.75)', fontSize:11, whiteSpace:'nowrap' }}>{LABELS[user?.role]}</div>
-            </div>
+            <>
+              <strong className="shell-name">{user?.name}</strong>
+              <span className="shell-mail">{user?.email}</span>
+              <span className="shell-role">{ROLE_LABELS[user?.role] || 'Member'}</span>
+            </>
           )}
         </div>
 
-        {/* Nav items */}
-        <nav style={{ flex:1, padding:'10px 8px', overflowY:'auto', overflowX:'hidden' }}>
-          {items.map(item => {
-            const active = activeTab === item.id;
+        <nav className="shell-nav" ref={navRef}>
+          <span className="shell-pill" style={{ transform: `translateY(${pill.top}px)`, height: pill.height, opacity: pill.ready ? 1 : 0 }} />
+          {items.map((item) => {
+            const Icon = item.icon;
             return (
-              <button key={item.id} onClick={() => handleTab(item.id)} style={{
-                width:'100%', display:'flex', alignItems:'center',
-                gap:10, padding:'10px 12px', borderRadius:12,
-                border:'none', cursor:'pointer',
-                background: active ? `${color}18` : 'transparent',
-                color: active ? color : '#64748b',
-                fontWeight: active ? 700 : 500,
-                fontSize:14, textAlign:'left',
-                marginBottom:2, transition:'all 0.15s',
-                whiteSpace:'nowrap', overflow:'hidden',
-              }}
-                onMouseEnter={e => { if(!active) e.currentTarget.style.background='#f1f5f9'; }}
-                onMouseLeave={e => { if(!active) e.currentTarget.style.background='transparent'; }}
-              >
-                <span style={{ fontSize:18, flexShrink:0 }}>{item.icon}</span>
-                {!collapsed && <span style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis' }}>{item.label}</span>}
-                {!collapsed && item.badge && pendingCount > 0 && (
-                  <span style={{ background:'#ef4444', color:'#fff', borderRadius:999, fontSize:11, padding:'1px 7px', fontWeight:700 }}>{pendingCount}</span>
-                )}
+              <button key={item.id} type="button" ref={(el) => { itemRefs.current[item.id] = el; }}
+                className={`shell-link ${activeTab === item.id ? 'is-active' : ''}`}
+                onClick={() => handleTab(item.id)} title={collapsed ? item.label : undefined}>
+                <Icon size={19} strokeWidth={1.9} />
+                {!collapsed && <span className="shell-link-label">{item.label}</span>}
+                {!collapsed && item.badge && pendingCount > 0 && <span className="shell-badge">{pendingCount}</span>}
               </button>
             );
           })}
         </nav>
 
-        {/* Bottom */}
-        <div style={{ padding:'8px', borderTop:'1px solid #e2e8f0', flexShrink:0 }}>
-          <button onClick={() => setCollapsed(!collapsed)} style={{
-            width:'100%', display:'flex', alignItems:'center', gap:10,
-            padding:'9px 12px', borderRadius:12, border:'none',
-            cursor:'pointer', background:'transparent', color:'#64748b',
-            fontSize:14, fontWeight:500, marginBottom:2,
-          }}
-            onMouseEnter={e => e.currentTarget.style.background='#f1f5f9'}
-            onMouseLeave={e => e.currentTarget.style.background='transparent'}
-          >
-            <span style={{ fontSize:18 }}>{collapsed ? '→' : '←'}</span>
+        <div className="shell-foot">
+          <button type="button" className="shell-foot-btn" onClick={() => setCollapsed(!collapsed)}>
+            {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
             {!collapsed && <span>Collapse</span>}
           </button>
-          <button onClick={logout} style={{
-            width:'100%', display:'flex', alignItems:'center', gap:10,
-            padding:'9px 12px', borderRadius:12, border:'none',
-            cursor:'pointer', background:'transparent', color:'#ef4444',
-            fontSize:14, fontWeight:500,
-          }}
-            onMouseEnter={e => e.currentTarget.style.background='#fef2f2'}
-            onMouseLeave={e => e.currentTarget.style.background='transparent'}
-          >
-            <span style={{ fontSize:18 }}>🚪</span>
+          <button type="button" className="shell-foot-btn" onClick={logout}>
+            <LogOut size={18} />
             {!collapsed && <span>Logout</span>}
           </button>
         </div>
-      </div>
+      </aside>
     </>
   );
 }

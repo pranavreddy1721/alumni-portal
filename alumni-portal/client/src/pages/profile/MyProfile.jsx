@@ -16,10 +16,10 @@ const DEPARTMENTS = [
 const YEARS = ['1st','2nd','3rd','4th'];
 
 const Card = ({ title, icon, children }) => (
-  <div style={{ background:'#fff', borderRadius:16, border:'1px solid #e2e8f0', overflow:'hidden', marginBottom:20, boxShadow:'0 1px 4px rgba(0,0,0,0.06)' }}>
-    <div style={{ padding:'14px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:10, background:'#fafbfc' }}>
+  <div style={{ background:'#fff', borderRadius:16, border:'1px solid #d6e0db', overflow:'hidden', marginBottom:20, boxShadow:'0 1px 4px rgba(0,0,0,0.06)' }}>
+    <div style={{ padding:'14px 20px', borderBottom:'1px solid #e9efec', display:'flex', alignItems:'center', gap:10, background:'#fafbfc' }}>
       <span style={{ fontSize:20 }}>{icon}</span>
-      <h3 style={{ fontSize:15, fontWeight:700, color:'#1e293b', margin:0 }}>{title}</h3>
+      <h3 style={{ fontSize:15, fontWeight:700, color:'#1d2b26', margin:0 }}>{title}</h3>
     </div>
     <div style={{ padding:20 }}>{children}</div>
   </div>
@@ -27,17 +27,17 @@ const Card = ({ title, icon, children }) => (
 
 const Field = ({ label, children }) => (
   <div style={{ marginBottom:16 }}>
-    <label style={{ display:'block', fontSize:11, fontWeight:700, color:'#64748b', marginBottom:6, textTransform:'uppercase', letterSpacing:0.8 }}>{label}</label>
+    <label style={{ display:'block', fontSize:11, fontWeight:700, color:'#5d6f68', marginBottom:6, textTransform:'uppercase', letterSpacing:0.8 }}>{label}</label>
     {children}
   </div>
 );
 
-const inp = { width:'100%', padding:'10px 14px', borderRadius:10, border:'1.5px solid #e2e8f0', fontSize:14, outline:'none', background:'#f8fafc', color:'#1e293b', boxSizing:'border-box', transition:'border-color 0.15s, background 0.15s' };
+const inp = { width:'100%', padding:'10px 14px', borderRadius:10, border:'1.5px solid #d6e0db', fontSize:14, outline:'none', background:'#f6f9f7', color:'#1d2b26', boxSizing:'border-box', transition:'border-color 0.15s, background 0.15s' };
 
 const Tag = ({ text, onRemove }) => (
-  <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'#eff6ff', color:'#2563eb', border:'1px solid #bfdbfe', borderRadius:8, padding:'4px 10px', fontSize:12, fontWeight:600, margin:'0 5px 6px 0' }}>
+  <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'#e8f0ec', color:'#2f5648', border:'1px solid #c9ddd3', borderRadius:8, padding:'4px 10px', fontSize:12, fontWeight:600, margin:'0 5px 6px 0' }}>
     {text}
-    {onRemove && <button onClick={onRemove} style={{ background:'none', border:'none', cursor:'pointer', color:'#94a3b8', fontSize:15, lineHeight:1, padding:0 }}>×</button>}
+    {onRemove && <button onClick={onRemove} style={{ background:'none', border:'none', cursor:'pointer', color:'#8a9b94', fontSize:15, lineHeight:1, padding:0 }}>×</button>}
   </span>
 );
 
@@ -88,14 +88,14 @@ export default function MyProfile() {
     } catch { toast.error('Upload failed.'); }
   };
 
-  if (loading) return <div style={{ padding:40, textAlign:'center', color:'#64748b' }}>Loading your profile...</div>;
+  if (loading) return <div style={{ padding:40, textAlign:'center', color:'#5d6f68' }}>Loading your profile...</div>;
 
-  const roleColors = { student:'#2563eb', alumni:'#059669', teacher:'#7c3aed', admin:'#d97706', superadmin:'#dc2626' };
-  const rc = roleColors[user?.role] || '#2563eb';
+  const roleColors = { student:'#2f5648', alumni:'#059669', teacher:'#7c3aed', admin:'#d97706', superadmin:'#dc2626' };
+  const rc = roleColors[user?.role] || '#2f5648';
   const initials = (user?.name||'U').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
 
   const focus = e => { e.target.style.borderColor=rc; e.target.style.background='#fff'; };
-  const blur  = e => { e.target.style.borderColor='#e2e8f0'; e.target.style.background='#f8fafc'; };
+  const blur  = e => { e.target.style.borderColor='#d6e0db'; e.target.style.background='#f6f9f7'; };
 
   return (
     <div className="page-scroll" style={{ padding:'20px', maxWidth:860, margin:'0 auto' }}>
@@ -186,7 +186,7 @@ export default function MyProfile() {
             </Field>
           </div>
           <Field label="Mentorship Availability">
-            <label style={{ display:'flex', alignItems:'center', gap:10, cursor:'pointer', fontSize:14, color:'#374151' }}>
+            <label style={{ display:'flex', alignItems:'center', gap:10, cursor:'pointer', fontSize:14, color:'#34453f' }}>
               <input type="checkbox" checked={!!form.isAvailableForMentorship} onChange={e=>set('isAvailableForMentorship',e.target.checked)} style={{ width:18, height:18, accentColor:rc }} />
               Yes, I'm available to mentor students
             </label>

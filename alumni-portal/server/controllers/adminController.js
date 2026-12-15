@@ -3,6 +3,7 @@ const { createNotification } = require('./notificationController');
 const Profile = require('../models/Profile');
 const Job = require('../models/Job');
 const Event = require('../models/Event');
+const escapeRegex = require('../utils/escapeRegex');
 
 // GET /api/admin/stats
 exports.getStats = async (req, res) => {
@@ -35,7 +36,7 @@ exports.getAllUsers = async (req, res) => {
     const { role, search, page = 1, limit = 20 } = req.query;
     const filter = {};
     if (role) filter.role = role;
-    if (search) filter.$or = [{ name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }];
+    if (search) filter.$or = [{ name: new RegExp(escapeRegex(search), 'i') }, { email: new RegExp(escapeRegex(search), 'i') }];
 
     const total = await User.countDocuments(filter);
     const users = await User.find(filter)
@@ -63,8 +64,9 @@ exports.getPendingAlumni = async (req, res) => {
 // PUT /api/admin/users/:id/approve
 exports.approveAlumni = async (req, res) => {
   try {
-    const { isApproved } = req.body;
-    const user = await User.findByIdAndUpdate(req.params.id, { isApproved }, { new: true }).select('-password');
+    const isApproved = req.body.isApproved === true || req.body.isApproved === 'true';
+    // Approval only applies to alumni accounts
+    const user = await User.findOneAndUpdate({ _id: req.params.id, role: 'alumni' }, { isApproved }, { new: true }).select('-password');
     if (!user) return res.status(404).json({ message: 'User not found.' });
     res.json({ success: true, user, message: isApproved ? 'Alumni approved!' : 'Alumni rejected.' });
   } catch (err) {
@@ -78,6 +80,8 @@ exports.toggleUserActive = async (req, res) => {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found.' });
     if (user.role === 'superadmin') return res.status(403).json({ message: 'Cannot modify superadmin.' });
+    if (user.role === 'admin' && req.user.role !== 'superadmin')
+      return res.status(403).json({ message: 'Only a superadmin can modify admins.' });
 
     user.isActive = !user.isActive;
     await user.save();
@@ -93,6 +97,8 @@ exports.deleteUser = async (req, res) => {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found.' });
     if (user.role === 'superadmin') return res.status(403).json({ message: 'Cannot delete superadmin.' });
+    if (user.role === 'admin' && req.user.role !== 'superadmin')
+      return res.status(403).json({ message: 'Only a superadmin can delete admins.' });
 
     await User.findByIdAndDelete(req.params.id);
     await Profile.findOneAndDelete({ userId: req.params.id });

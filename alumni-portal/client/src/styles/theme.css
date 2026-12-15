@@ -1,0 +1,20 @@
+/* Brass & Pine — shared colours used by the auth screens and the dashboard shell */
+:root {
+  --pine-900: #1f3d34;
+  --pine-800: #274a3d;
+  --pine-700: #2f5648;
+  --pine-600: #3a6857;
+  --pine-500: #4f7f6c;
+  --sage:     #405b53;
+  --mist:     #e5ece8;
+  --paper:    #f7faf8;
+  --line:     #d6e0db;
+  --ink:      #1d2b26;
+  --ink-soft: #5d6f68;
+  --brass:    #d5a42c;
+  --brass-hi: #e3b648;
+  --brass-lo: #a9801a;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --ease-out: cubic-bezier(.22, .8, .24, 1);
+}

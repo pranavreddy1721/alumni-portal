@@ -8,6 +8,7 @@ const xss = require('xss-clean');
 const hpp = require('hpp');
 const http = require('http');
 const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const app = express();
@@ -38,7 +39,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: '10kb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
 // ─── Rate Limiters ────────────────────────────────────────
 const generalLimiter = rateLimit({
@@ -105,19 +106,38 @@ app.use((err, req, res, next) => {
 });
 
 // ─── Socket.io Real-Time Chat ─────────────────────────────
+// Only logged-in users can open a socket
+io.use((socket, next) => {
+  try {
+    const payload = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
+    socket.userId = String(payload.id);
+    next();
+  } catch (err) {
+    next(new Error('Not authorized'));
+  }
+});
+
+// Chat rooms are named "<userA>_<userB>", so a user may only use rooms they're part of
+const inRoom = (socket, room) =>
+  typeof room === 'string' && room.split('_').includes(socket.userId);
+
 io.on('connection', (socket) => {
   console.log('🔌 Connected:', socket.id);
 
   socket.on('join_room', (roomId) => {
-    socket.join(roomId);
+    if (inRoom(socket, roomId)) socket.join(roomId);
   });
 
   socket.on('send_message', (data) => {
-    socket.to(data.room).emit('receive_message', data);
+    if (inRoom(socket, data?.room)) socket.to(data.room).emit('receive_message', data);
   });
 
   socket.on('typing', (data) => {
-    socket.to(data.room).emit('user_typing', data);
+    if (inRoom(socket, data?.room)) socket.to(data.room).emit('user_typing', data);
+  });
+
+  socket.on('stop_typing', (data) => {
+    if (inRoom(socket, data?.room)) socket.to(data.room).emit('stop_typing', data);
   });
 
   socket.on('disconnect', () => {
